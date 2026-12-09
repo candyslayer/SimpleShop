@@ -3,6 +3,7 @@ using Aether.Common.Exceptions;
 using Aether.Common.Validation;
 using Aether.Data.Context;
 using Aether.Modules.Order.Entities;
+using Aether.Modules.Order.Services;
 using Aether.Modules.Platform.Dtos;
 using Aether.Modules.Platform.Entities;
 using Aether.Security.Interfaces;
@@ -43,6 +44,7 @@ public interface IPlatformService
     ValidateCodeDto GenerateCaptcha();
     bool CheckCaptcha(string key, string code);
     Task HandlePaymentCallbackAsync(string channel, PaymentCallbackRequest req, CancellationToken ct);
+    Task<string> HandleWechatXmlCallbackAsync(string xmlBody, CancellationToken ct);
 
     // WeChat unified CRUD
     Task<Page<WechatRecordDto>> GetWechatListAsync(string category, string? keywords, int page, int size, CancellationToken ct);
@@ -62,7 +64,13 @@ public interface IPlatformService
     List<SmsPayPackageDto> GetSmsPayList();
 }
 
-public sealed class PlatformService(AppDbContext db, ICurrentUser currentUser, IMemoryCache cache) : IPlatformService
+public sealed class PlatformService(
+    AppDbContext db,
+    ICurrentUser currentUser,
+    IMemoryCache cache,
+    IOrderService orderService,
+    IWechatPayConfigProvider wechatPayConfigProvider,
+    IWechatPayGateway wechatPayGateway) : IPlatformService
 {
     public async Task SaveConfigFormAsync(ConfigSaveFormRequest req, CancellationToken ct)
     {
@@ -365,6 +373,56 @@ public sealed class PlatformService(AppDbContext db, ICurrentUser currentUser, I
                 .SetProperty(x => x.PayTime, now)
                 .SetProperty(x => x.PayType, channel)
                 .SetProperty(x => x.UpdatedAt, now), ct);
+    }
+
+    public async Task<string> HandleWechatXmlCallbackAsync(string xmlBody, CancellationToken ct)
+    {
+        try
+        {
+            var raw = WechatPayGateway.FromXml(xmlBody);
+            if (!raw.TryGetValue("out_trade_no", out var orderNo) || string.IsNullOrWhiteSpace(orderNo))
+                return wechatPayGateway.BuildNotifyResponseXml(false, "缺少 out_trade_no");
+
+            var orderCtx = await orderService.GetOrderPayContextByNoAsync(orderNo, ct);
+            if (orderCtx is null)
+                return wechatPayGateway.BuildNotifyResponseXml(false, "订单不存在");
+
+            var tradeType = raw.GetValueOrDefault("trade_type", string.Empty);
+            var fromHint = tradeType.Equals("APP", StringComparison.OrdinalIgnoreCase)
+                ? "app"
+                : orderCtx.Value.PayType;
+
+            var config = await wechatPayConfigProvider.GetConfigAsync(
+                orderCtx.Value.TenantId,
+                fromHint,
+                string.IsNullOrWhiteSpace(orderCtx.Value.PayType) ? "weixin" : orderCtx.Value.PayType,
+                ct);
+
+            // If order had no PayType yet and callback appid matches routine (mini-program) config, switch to routine config.
+            if (raw.TryGetValue("appid", out var notifyAppId) &&
+                !string.IsNullOrWhiteSpace(notifyAppId) &&
+                !string.Equals(notifyAppId, config.AppId, StringComparison.Ordinal) &&
+                tradeType.Equals("JSAPI", StringComparison.OrdinalIgnoreCase))
+            {
+                var routineConfig = await wechatPayConfigProvider.GetConfigAsync(
+                    orderCtx.Value.TenantId,
+                    "routine",
+                    "routine",
+                    ct);
+                if (string.Equals(notifyAppId, routineConfig.AppId, StringComparison.Ordinal))
+                    config = routineConfig;
+            }
+
+            var notify = wechatPayGateway.ParseAndVerifyNotify(xmlBody, config.ApiKey);
+            var channel = string.IsNullOrWhiteSpace(orderCtx.Value.PayType) ? "weixin" : orderCtx.Value.PayType;
+            await orderService.ConfirmWechatPaidAsync(notify.OrderNo, channel, notify.TransactionId, notify.TotalFeeFen, ct);
+
+            return wechatPayGateway.BuildNotifyResponseXml(true, "OK");
+        }
+        catch (AppException ex)
+        {
+            return wechatPayGateway.BuildNotifyResponseXml(false, ex.Message);
+        }
     }
 
     public async Task<Page<WechatRecordDto>> GetWechatListAsync(string category, string? keywords, int page, int size, CancellationToken ct)

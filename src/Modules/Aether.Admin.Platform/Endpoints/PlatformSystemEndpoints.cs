@@ -1,4 +1,5 @@
 using Aether.Framework.Permissions;
+using System.Text;
 using Aether.Modules.Platform.Dtos;
 using Aether.Modules.Platform.Permissions;
 using Aether.Modules.Platform.Services;
@@ -143,10 +144,23 @@ public static class PlatformSystemEndpoints
 
         // 7. Payment Callback
         var payCb = app.MapGroup("/api/admin/payment/callback").WithTags("AdminPaymentCallback");
-        payCb.MapPost("/wechat", async (PaymentCallbackRequest req, IPlatformService s, CancellationToken ct) =>
-            { await s.HandlePaymentCallbackAsync("weixin", req, ct); return Done(); }).AllowAnonymous();
+        payCb.MapPost("/wechat", async (HttpRequest http, IPlatformService s, CancellationToken ct) =>
+        {
+            using var reader = new StreamReader(http.Body, Encoding.UTF8);
+            var body = await reader.ReadToEndAsync(ct);
+            var xml = await s.HandleWechatXmlCallbackAsync(body, ct);
+            return Results.Content(xml, "application/xml", Encoding.UTF8);
+        }).AllowAnonymous();
         payCb.MapPost("/alipay", async (PaymentCallbackRequest req, IPlatformService s, CancellationToken ct) =>
             { await s.HandlePaymentCallbackAsync("alipay", req, ct); return Done(); }).AllowAnonymous();
+
+        app.MapPost("/api/front/pay/notify/wechat", async (HttpRequest http, IPlatformService s, CancellationToken ct) =>
+        {
+            using var reader = new StreamReader(http.Body, Encoding.UTF8);
+            var body = await reader.ReadToEndAsync(ct);
+            var xml = await s.HandleWechatXmlCallbackAsync(body, ct);
+            return Results.Content(xml, "application/xml", Encoding.UTF8);
+        }).WithTags("ShopOrder").AllowAnonymous();
 
         return app;
     }

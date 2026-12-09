@@ -28,9 +28,11 @@ public static class OrderEndpoints
             Ok(await service.CreateAsync(key, request, ct)))
             .RequireShopAuth();
 
-        group.MapPost("/pay", async (OrderPayRequest request, IOrderService service, CancellationToken ct) =>
-            Ok(await service.PayAsync(request, ct)))
-            .RequireShopAuth();
+        group.MapPost("/pay", async (OrderPayRequest request, IOrderService service, HttpContext http, CancellationToken ct) =>
+        {
+            var clientIp = http.Connection.RemoteIpAddress?.ToString();
+            return Ok(await service.PayAsync(request, ct, clientIp));
+        }).RequireShopAuth();
 
         group.MapGet("/data", async (IOrderService service, CancellationToken ct) =>
             Ok(await service.GetOrderDataAsync(ct)))

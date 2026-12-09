@@ -16,6 +16,11 @@ public static class DependencyInjection
     {
         services.AddSingleton<IEntityConfigurationContributor, OrderEntityConfigurationContributor>();
         services.AddSingleton<IPermissionDefinitionContributor, OrderAdminPermissionContributor>();
+        services.AddHttpClient(WechatPayGateway.HttpClientName, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
+        services.AddScoped<IWechatPayGateway, WechatPayGateway>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderAdminService, OrderAdminService>();

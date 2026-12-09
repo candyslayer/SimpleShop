@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\Framework\Aether.Admin.Framework\Aether.Admin.Framework.csproj" />
     <ProjectReference Include="..\..\src\System\Aether.Admin.System\Aether.Admin.System.csproj" />
     <ProjectReference Include="..\..\src\Modules\Aether.Admin.Inventory\Aether.Admin.Inventory.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Aether.Admin.Order\Aether.Admin.Order.csproj" />
   </ItemGroup>
 
   <ItemGroup>

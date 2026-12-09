@@ -1,5 +1,6 @@
 using Aether.Data.Abstractions;
 using Aether.Framework.Permissions;
+using Aether.Modules.Order.Services;
 using Aether.Modules.Platform.Configurations;
 using Aether.Modules.Platform.Endpoints;
 using Aether.Modules.Platform.Permissions;
@@ -15,6 +16,8 @@ public static class DependencyInjection
     {
         services.AddSingleton<IEntityConfigurationContributor, PlatformEntityConfigurationContributor>();
         services.AddSingleton<IPermissionDefinitionContributor, PlatformPermissionContributor>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<IWechatPayConfigProvider, PlatformWechatPayConfigProvider>();
         services.AddScoped<IPlatformService, PlatformService>();
         return services;
     }

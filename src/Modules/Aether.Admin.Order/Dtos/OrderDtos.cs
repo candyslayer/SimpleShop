@@ -56,8 +56,18 @@ public sealed record OrderCreateRequest(
 
 public sealed record OrderCreateResponse(Guid OrderId, string OrderNo);
 
-public sealed record OrderPayRequest(string Uni, string Paytype, string? From);
-public sealed record OrderPayResponse(bool Status, string PayType, string OrderNo, string Message);
+public sealed record OrderPayRequest(string Uni, string Paytype, string? From, string? OpenId = null);
+
+public sealed record OrderPayResponse(
+    bool Status,
+    string PayType,
+    string OrderNo,
+    string Message,
+    bool Paid = false,
+    string? PrepayId = null,
+    string? CodeUrl = null,
+    string? MwebUrl = null,
+    Dictionary<string, string>? PayParams = null);
 
 public sealed record OrderDataResponse(
     int UnPaidCount,

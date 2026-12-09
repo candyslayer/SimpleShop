@@ -21,6 +21,9 @@ public interface IOrderRepository
         List<OrderConfirmItemDto> items, ShopUserAddress? addr, decimal proTotal, decimal freight,
         decimal couponFee, decimal deductionFee, decimal payPrice, int usedIntegral, CancellationToken ct);
     Task<OrderPayResponse> PayOrderAsync(Guid tenantId, Guid userId, OrderPayRequest req, CancellationToken ct);
+    Task<StoreOrder?> GetOrderForPayAsync(Guid tenantId, Guid userId, string orderIdOrNo, CancellationToken ct);
+    Task<(Guid TenantId, string PayType)?> GetOrderPayContextByNoAsync(string orderNo, CancellationToken ct);
+    Task ConfirmWechatPaidAsync(string orderNo, string channel, string transactionId, int totalFeeFen, CancellationToken ct);
     Task<OrderDataResponse> GetOrderDataAsync(Guid tenantId, Guid userId, CancellationToken ct);
     Task<Page<OrderListItemDto>> GetOrderListAsync(Guid tenantId, Guid userId, int type, int page, int size, CancellationToken ct);
     Task<OrderDetailDto?> GetOrderDetailAsync(Guid tenantId, Guid userId, string orderIdOrNo, CancellationToken ct);
@@ -241,7 +244,7 @@ public sealed class OrderRepository(AppDbContext db) : IOrderRepository
         if (order.Paid) throw new AppException(400, "订单已支付");
         if (order.Status < 0) throw new AppException(400, "订单已取消");
 
-        if (string.Equals(req.Paytype, "yue", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(req.Paytype, "yue", StringComparison.OrdinalIgnoreCase) && order.PayPrice > 0)
         {
             var paidOk = await db.Set<ShopUser>()
                 .Where(x => x.TenantId == tenantId && x.Id == userId && x.NowMoney >= order.PayPrice)
@@ -299,7 +302,78 @@ public sealed class OrderRepository(AppDbContext db) : IOrderRepository
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 
-        return new OrderPayResponse(true, req.Paytype, order.OrderNo, "支付成功");
+        return new OrderPayResponse(true, req.Paytype, order.OrderNo, "支付成功", Paid: true);
+    }
+
+    public Task<StoreOrder?> GetOrderForPayAsync(Guid tenantId, Guid userId, string orderIdOrNo, CancellationToken ct)
+        => FindOrderAsync(tenantId, userId, orderIdOrNo, ct);
+
+    public async Task<(Guid TenantId, string PayType)?> GetOrderPayContextByNoAsync(string orderNo, CancellationToken ct)
+    {
+        var info = await db.Set<StoreOrder>()
+            .AsNoTracking()
+            .Where(x => x.OrderNo == orderNo && !x.IsDel)
+            .Select(x => new { x.TenantId, x.PayType })
+            .FirstOrDefaultAsync(ct);
+        return info is null ? null : (info.TenantId, info.PayType);
+    }
+
+    public async Task ConfirmWechatPaidAsync(string orderNo, string channel, string transactionId, int totalFeeFen, CancellationToken ct)
+    {
+        var order = await db.Set<StoreOrder>()
+            .AsNoTracking()
+            .Where(x => x.OrderNo == orderNo && !x.IsDel)
+            .FirstOrDefaultAsync(ct)
+            ?? throw new AppException(404, "订单不存在");
+
+        if (order.Paid)
+            return;
+
+        if (order.Status < 0)
+            throw new AppException(400, "订单已取消");
+
+        var expectedFeeFen = (int)Math.Round(order.PayPrice * 100m, MidpointRounding.AwayFromZero);
+        if (totalFeeFen != expectedFeeFen)
+            throw new AppException(400, $"支付金额不匹配: 回调 {totalFeeFen} 分, 订单 {expectedFeeFen} 分");
+
+        var now = DateTimeOffset.UtcNow;
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+
+        var updated = await db.Set<StoreOrder>()
+            .Where(x => x.Id == order.Id && !x.Paid)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.Paid, true)
+                .SetProperty(x => x.PayTime, now)
+                .SetProperty(x => x.PayType, channel)
+                .SetProperty(x => x.UpdatedAt, now), ct);
+
+        if (updated > 0)
+        {
+            await db.Set<ShopUser>()
+                .Where(x => x.TenantId == order.TenantId && x.Id == order.UserId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(x => x.PayCount, x => x.PayCount + 1)
+                    .SetProperty(x => x.UpdatedAt, now), ct);
+
+            var msg = string.IsNullOrWhiteSpace(transactionId)
+                ? $"用户付款成功 ({channel})"
+                : $"用户付款成功 ({channel}, 交易号:{transactionId})";
+
+            db.Set<StoreOrderStatus>().Add(new StoreOrderStatus
+            {
+                Id = Guid.NewGuid(),
+                TenantId = order.TenantId,
+                OrderId = order.Id,
+                ChangeType = "pay_success",
+                ChangeMessage = msg,
+                CreatedAt = now,
+                UpdatedAt = now
+            });
+
+            await db.SaveChangesAsync(ct);
+        }
+
+        await tx.CommitAsync(ct);
     }
 
     public async Task<OrderDataResponse> GetOrderDataAsync(Guid tenantId, Guid userId, CancellationToken ct)

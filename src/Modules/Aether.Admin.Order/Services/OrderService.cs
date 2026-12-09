@@ -15,7 +15,7 @@ public interface IOrderService
     Task<OrderConfirmResponse> ConfirmAsync(string cartIds, bool isNew, CancellationToken ct);
     Task<OrderComputedResponse> ComputedAsync(string key, OrderComputedRequest req, CancellationToken ct);
     Task<OrderCreateResponse> CreateAsync(string key, OrderCreateRequest req, CancellationToken ct);
-    Task<OrderPayResponse> PayAsync(OrderPayRequest req, CancellationToken ct);
+    Task<OrderPayResponse> PayAsync(OrderPayRequest req, CancellationToken ct, string? clientIp = null);
     Task<OrderDataResponse> GetOrderDataAsync(CancellationToken ct);
     Task<Page<OrderListItemDto>> GetOrderListAsync(int type, int page, int size, CancellationToken ct);
     Task<OrderDetailDto?> GetOrderDetailAsync(string orderId, CancellationToken ct);
@@ -29,13 +29,17 @@ public interface IOrderService
     List<string> GetRefundReasons();
     Task ApplyRefundAsync(OrderRefundRequest req, CancellationToken ct);
     Task<OrderRefundVerifyResponse> VerifyRefundAsync(OrderRefundVerifyRequest req, CancellationToken ct);
+    Task<(Guid TenantId, string PayType)?> GetOrderPayContextByNoAsync(string orderNo, CancellationToken ct);
+    Task ConfirmWechatPaidAsync(string orderNo, string channel, string transactionId, int totalFeeFen, CancellationToken ct);
 }
 
 public sealed class OrderService(
     IOrderRepository repo,
     IMarketingService marketingService,
     IShopCurrentUser currentUser,
-    IMemoryCache memoryCache) : IOrderService
+    IMemoryCache memoryCache,
+    IWechatPayConfigProvider wechatPayConfigProvider,
+    IWechatPayGateway wechatPayGateway) : IOrderService
 {
     private sealed record CachedPreOrder(Guid TenantId, Guid UserId, Guid[] CartIds, List<OrderConfirmItemDto> Items);
 
@@ -91,12 +95,85 @@ public sealed class OrderService(
         return created;
     }
 
-    public Task<OrderPayResponse> PayAsync(OrderPayRequest req, CancellationToken ct)
+    public async Task<OrderPayResponse> PayAsync(OrderPayRequest req, CancellationToken ct, string? clientIp = null)
     {
         Validation.Text(req.Uni, 64, "uni");
         Validation.Text(req.Paytype, 32, "paytype");
         var actor = currentUser.Identity;
-        return repo.PayOrderAsync(actor.TenantId, actor.UserId, req, ct);
+
+        if (string.Equals(req.Paytype, "yue", StringComparison.OrdinalIgnoreCase))
+            return await repo.PayOrderAsync(actor.TenantId, actor.UserId, req, ct);
+
+        if (!IsWechatPayType(req.Paytype))
+            throw new AppException(400, $"不支持的支付方式: {req.Paytype}");
+
+        var order = await repo.GetOrderForPayAsync(actor.TenantId, actor.UserId, req.Uni, ct)
+            ?? throw new AppException(404, "订单不存在");
+
+        if (order.Paid) throw new AppException(400, "订单已支付");
+        if (order.Status < 0) throw new AppException(400, "订单已取消");
+
+        if (order.PayPrice <= 0m)
+            return await repo.PayOrderAsync(actor.TenantId, actor.UserId, req, ct);
+
+        var tradeType = ResolveWechatTradeType(req.From, req.Paytype);
+        var config = await wechatPayConfigProvider.GetConfigAsync(actor.TenantId, req.From, req.Paytype, ct);
+        var unified = await wechatPayGateway.UnifiedOrderAsync(
+            config,
+            new WechatUnifiedOrderRequest(
+                order.OrderNo,
+                order.PayPrice,
+                $"订单支付-{order.OrderNo}",
+                tradeType,
+                clientIp ?? "127.0.0.1",
+                req.OpenId),
+            ct);
+
+        return new OrderPayResponse(
+            Status: true,
+            PayType: req.Paytype,
+            OrderNo: order.OrderNo,
+            Message: "请在微信中完成支付",
+            Paid: false,
+            PrepayId: unified.PrepayId,
+            CodeUrl: unified.CodeUrl,
+            MwebUrl: unified.MwebUrl,
+            PayParams: unified.PayParams);
+    }
+
+    private static bool IsWechatPayType(string payType) =>
+        payType.Equals("weixin", StringComparison.OrdinalIgnoreCase) ||
+        payType.Equals("wechat", StringComparison.OrdinalIgnoreCase) ||
+        payType.Equals("routine", StringComparison.OrdinalIgnoreCase) ||
+        payType.Equals("h5", StringComparison.OrdinalIgnoreCase) ||
+        payType.Equals("native", StringComparison.OrdinalIgnoreCase) ||
+        payType.Equals("app", StringComparison.OrdinalIgnoreCase);
+
+    private static string ResolveWechatTradeType(string? from, string payType)
+    {
+        var source = !string.IsNullOrWhiteSpace(from) ? from.Trim() : payType.Trim();
+        if (source.Equals("routine", StringComparison.OrdinalIgnoreCase) ||
+            source.Equals("mini", StringComparison.OrdinalIgnoreCase) ||
+            source.Equals("mp", StringComparison.OrdinalIgnoreCase) ||
+            source.Equals("wechat", StringComparison.OrdinalIgnoreCase) ||
+            source.Equals("public", StringComparison.OrdinalIgnoreCase) ||
+            source.Equals("official", StringComparison.OrdinalIgnoreCase))
+        {
+            return "JSAPI";
+        }
+
+        if (source.Equals("h5", StringComparison.OrdinalIgnoreCase) ||
+            source.Equals("wap", StringComparison.OrdinalIgnoreCase))
+        {
+            return "MWEB";
+        }
+
+        if (source.Equals("app", StringComparison.OrdinalIgnoreCase))
+        {
+            return "APP";
+        }
+
+        return "NATIVE";
     }
 
     public Task<OrderDataResponse> GetOrderDataAsync(CancellationToken ct)
@@ -232,6 +309,12 @@ public sealed class OrderService(
         var payFee = Math.Max(0m, proTotal + freight - couponFee - deductionFee);
         return new OrderComputedResponse(proTotal, freight, couponFee, deductionFee, payFee, usedIntegral);
     }
+
+    public Task<(Guid TenantId, string PayType)?> GetOrderPayContextByNoAsync(string orderNo, CancellationToken ct)
+        => repo.GetOrderPayContextByNoAsync(orderNo, ct);
+
+    public Task ConfirmWechatPaidAsync(string orderNo, string channel, string transactionId, int totalFeeFen, CancellationToken ct)
+        => repo.ConfirmWechatPaidAsync(orderNo, channel, transactionId, totalFeeFen, ct);
 
     private static Guid[] ParseCartIds(string cartIds)
     {
