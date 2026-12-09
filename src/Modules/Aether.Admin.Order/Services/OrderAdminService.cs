@@ -277,7 +277,7 @@ public sealed class OrderAdminService(AppDbContext db, ICurrentUser currentUser)
     public async Task<HomeMetricDto> GetSalesMetricAsync(CancellationToken ct)
     {
         var tenantId = currentUser.Snapshot.TenantId;
-        var today = DateTimeOffset.UtcNow.Date;
+        var today = new DateTimeOffset(DateTimeOffset.UtcNow.UtcDateTime.Date, TimeSpan.Zero);
         var yesterday = today.AddDays(-1);
         var q = db.Set<StoreOrder>().AsNoTracking().Where(x => x.TenantId == tenantId && x.Paid && !x.IsDel);
         var todayVal = await q.Where(x => x.PayTime >= today).SumAsync(x => (decimal?)x.PayPrice, ct) ?? 0m;
@@ -289,7 +289,7 @@ public sealed class OrderAdminService(AppDbContext db, ICurrentUser currentUser)
     public async Task<HomeMetricDto> GetOrderMetricAsync(CancellationToken ct)
     {
         var tenantId = currentUser.Snapshot.TenantId;
-        var today = DateTimeOffset.UtcNow.Date;
+        var today = new DateTimeOffset(DateTimeOffset.UtcNow.UtcDateTime.Date, TimeSpan.Zero);
         var yesterday = today.AddDays(-1);
         var q = db.Set<StoreOrder>().AsNoTracking().Where(x => x.TenantId == tenantId && x.Paid && !x.IsDel);
         var todayVal = await q.CountAsync(x => x.PayTime >= today, ct);
@@ -301,7 +301,7 @@ public sealed class OrderAdminService(AppDbContext db, ICurrentUser currentUser)
     public async Task<HomeMetricDto> GetUserMetricAsync(CancellationToken ct)
     {
         var tenantId = currentUser.Snapshot.TenantId;
-        var today = DateTimeOffset.UtcNow.Date;
+        var today = new DateTimeOffset(DateTimeOffset.UtcNow.UtcDateTime.Date, TimeSpan.Zero);
         var yesterday = today.AddDays(-1);
         var q = db.Set<ShopUser>().AsNoTracking().Where(x => x.TenantId == tenantId && !x.IsLogoff);
         var todayVal = await q.CountAsync(x => x.CreatedAt >= today, ct);
@@ -316,7 +316,7 @@ public sealed class OrderAdminService(AppDbContext db, ICurrentUser currentUser)
     public async Task<List<HomeChartPointDto>> GetOrderChartAsync(int days, CancellationToken ct)
     {
         var tenantId = currentUser.Snapshot.TenantId;
-        var start = DateTimeOffset.UtcNow.Date.AddDays(-(days - 1));
+        var start = new DateTimeOffset(DateTimeOffset.UtcNow.UtcDateTime.Date.AddDays(-(days - 1)), TimeSpan.Zero);
         var rows = await db.Set<StoreOrder>().AsNoTracking()
             .Where(x => x.TenantId == tenantId && x.Paid && !x.IsDel && x.PayTime >= start)
             .Select(x => new { x.PayTime, x.PayPrice })
@@ -335,7 +335,7 @@ public sealed class OrderAdminService(AppDbContext db, ICurrentUser currentUser)
     public async Task<List<HomeChartPointDto>> GetUserChartAsync(CancellationToken ct)
     {
         var tenantId = currentUser.Snapshot.TenantId;
-        var start = DateTimeOffset.UtcNow.Date.AddDays(-29);
+        var start = new DateTimeOffset(DateTimeOffset.UtcNow.UtcDateTime.Date.AddDays(-29), TimeSpan.Zero);
         var rows = await db.Set<ShopUser>().AsNoTracking()
             .Where(x => x.TenantId == tenantId && !x.IsLogoff && x.CreatedAt >= start)
             .Select(x => x.CreatedAt)

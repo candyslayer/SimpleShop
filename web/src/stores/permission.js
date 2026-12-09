@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { getMenus } from '@/api/auth'
 import BasicLayout from '@/layouts/BasicLayout.vue'
+import { shopMenus } from './shopMenus'
 
 // 动态导入所有 views 下的 vue 单文件组件
 const viewModules = import.meta.glob('../views/**/*.vue')
@@ -48,7 +49,27 @@ const defaultIcons = {
   '/inventory/list': 'AppstoreOutlined',
   '/inventory': 'AppstoreOutlined',
   '/tenant/list': 'CloudServerOutlined',
-  '/audit/log': 'HistoryOutlined'
+  '/audit/log': 'HistoryOutlined',
+  '/shop': 'ShopOutlined',
+  '/shop/dashboard': 'LineChartOutlined',
+  '/shop/product': 'ShoppingOutlined',
+  '/shop/category': 'AppstoreOutlined',
+  '/shop/rule': 'TagsOutlined',
+  '/shop/reply': 'CommentOutlined',
+  '/shop/order': 'OrderedListOutlined',
+  '/shop-crm': 'TeamOutlined',
+  '/shop/member': 'UserOutlined',
+  '/shop/member/meta': 'IdcardOutlined',
+  '/shop/coupon': 'GiftOutlined',
+  '/shop/finance': 'AccountBookOutlined',
+  '/shop/retail': 'ShareAltOutlined',
+  '/shop-sys': 'SettingOutlined',
+  '/shop/article': 'FileTextOutlined',
+  '/shop/store': 'EnvironmentOutlined',
+  '/shop/express': 'CarOutlined',
+  '/shop/attachment': 'PictureOutlined',
+  '/shop/config': 'ToolOutlined',
+  '/shop/wechat-sms': 'MessageOutlined'
 }
 
 export function attachIcons(nodes) {
@@ -119,8 +140,10 @@ export const usePermissionStore = defineStore('permission', {
     async generateRoutes() {
       try {
         const rawMenus = await getMenus()
-        attachIcons(rawMenus)
-        this.menus = rawMenus || []
+        const existingPaths = new Set((rawMenus || []).map(m => m.path))
+        const mergedMenus = [...(rawMenus || []), ...shopMenus.filter(m => !existingPaths.has(m.path))]
+        attachIcons(mergedMenus)
+        this.menus = mergedMenus
 
         // 构建转换为 Vue 路由
         const transformedRoutes = transformMenusToRoutes(this.menus)

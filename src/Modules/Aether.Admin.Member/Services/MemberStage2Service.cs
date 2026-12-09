@@ -71,7 +71,7 @@ public sealed class MemberStage2Service(AppDbContext db, ICurrentUser currentUse
     public async Task<AdminBalanceStatsDto> GetRechargeBalanceStatsAsync(CancellationToken ct)
     {
         var tenantId = currentUser.Snapshot.TenantId;
-        var today = DateTimeOffset.UtcNow.Date;
+        var today = new DateTimeOffset(DateTimeOffset.UtcNow.UtcDateTime.Date, TimeSpan.Zero);
         var monthStart = new DateTimeOffset(today.Year, today.Month, 1, 0, 0, 0, TimeSpan.Zero);
         var q = db.Set<ShopUserRecharge>().AsNoTracking().Where(x => x.TenantId == tenantId && x.Paid);
         var total = await q.SumAsync(x => (decimal?)x.Price, ct) ?? 0m;
@@ -122,7 +122,7 @@ public sealed class MemberStage2Service(AppDbContext db, ICurrentUser currentUse
     public async Task<AdminBalanceStatsDto> GetExtractBalanceStatsAsync(CancellationToken ct)
     {
         var tenantId = currentUser.Snapshot.TenantId;
-        var today = DateTimeOffset.UtcNow.Date;
+        var today = new DateTimeOffset(DateTimeOffset.UtcNow.UtcDateTime.Date, TimeSpan.Zero);
         var monthStart = new DateTimeOffset(today.Year, today.Month, 1, 0, 0, 0, TimeSpan.Zero);
         var q = db.Set<ShopUserExtract>().AsNoTracking().Where(x => x.TenantId == tenantId && x.Status == 1);
         var total = await q.SumAsync(x => (decimal?)x.ExtractPrice, ct) ?? 0m;

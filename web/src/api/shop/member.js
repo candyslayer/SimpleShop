@@ -1,0 +1,39 @@
+import request from '../request'
+
+// 会员管理
+export const getMemberList = (params) => request({ url: '/api/admin/user/list', method: 'get', params })
+export const getMemberInfo = (id) => request({ url: '/api/admin/user/info', method: 'get', params: { id } })
+export const updateMember = (id, data) => request({ url: '/api/admin/user/update', method: 'post', params: { id }, data })
+export const setMemberGroup = (id, groupId) => request({ url: '/api/admin/user/group', method: 'post', params: { id, groupId } })
+export const setMemberTag = (id, tagId) => request({ url: '/api/admin/user/tag', method: 'post', params: { id, tagId } })
+export const operateMemberFunds = (params) => request({ url: '/api/admin/user/operate/founds', method: 'get', params })
+export const getMemberBills = (params) => request({ url: '/api/admin/user/infobycondition', method: 'get', params })
+
+// 分组 / 标签 / 等级
+export const getUserGroupList = (params) => request({ url: '/api/admin/user/group/list', method: 'get', params })
+export const saveUserGroup = (data) => request({ url: '/api/admin/user/group/save', method: 'post', data })
+export const updateUserGroup = (id, data) => request({ url: '/api/admin/user/group/update', method: 'post', params: { id }, data })
+export const deleteUserGroup = (id) => request({ url: '/api/admin/user/group/delete', method: 'get', params: { id } })
+
+export const getUserTagList = (params) => request({ url: '/api/admin/user/tag/list', method: 'get', params })
+export const saveUserTag = (data) => request({ url: '/api/admin/user/tag/save', method: 'post', data })
+export const updateUserTag = (id, data) => request({ url: '/api/admin/user/tag/update', method: 'post', params: { id }, data })
+export const deleteUserTag = (id) => request({ url: '/api/admin/user/tag/delete', method: 'get', params: { id } })
+
+export const getSystemLevelList = (params) => request({ url: '/api/admin/system/user/level/list', method: 'get', params })
+export const saveSystemLevel = (data) => request({ url: '/api/admin/system/user/level/save', method: 'post', data })
+export const deleteSystemLevel = (id) => request({ url: '/api/admin/system/user/level/delete', method: 'get', params: { id } })
+
+// 财务管理
+export const getRechargeLogList = (params) => request({ url: '/api/admin/user/topUpLog/list', method: 'get', params })
+export const getRechargeBalance = () => request({ url: '/api/admin/user/topUpLog/balance', method: 'post' })
+export const getExtractApplyList = (params) => request({ url: '/api/admin/finance/apply/list', method: 'get', params })
+export const updateExtractApply = (data) => request({ url: '/api/admin/finance/apply/update', method: 'post', data })
+export const getExtractBalance = () => request({ url: '/api/admin/finance/apply/balance', method: 'post' })
+export const getFundsMonitorList = (params) => request({ url: '/api/admin/finance/founds/monitor/list', method: 'get', params })
+
+// 分销管理
+export const getRetailList = (params) => request({ url: '/api/admin/store/retail/list', method: 'get', params })
+export const getRetailStatistics = () => request({ url: '/api/admin/store/retail/statistics', method: 'get' })
+export const getRetailConfig = () => request({ url: '/api/admin/store/retail/spread/manage/get', method: 'get' })
+export const setRetailConfig = (data) => request({ url: '/api/admin/store/retail/spread/manage/set', method: 'post', data })

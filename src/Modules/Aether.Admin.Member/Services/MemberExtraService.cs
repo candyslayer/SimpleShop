@@ -310,8 +310,8 @@ public sealed class MemberExtraService(AppDbContext db, IShopCurrentUser current
     public async Task<CommissionSummaryDto> GetCommissionSummaryAsync(CancellationToken ct)
     {
         var actor = currentUser.Identity;
-        var yesterdayStart = DateTimeOffset.UtcNow.Date.AddDays(-1);
-        var todayStart = DateTimeOffset.UtcNow.Date;
+        var todayStart = new DateTimeOffset(DateTimeOffset.UtcNow.UtcDateTime.Date, TimeSpan.Zero);
+        var yesterdayStart = todayStart.AddDays(-1);
 
         var yesterdaySum = await db.Set<ShopUserBrokerageRecord>()
             .AsNoTracking()
