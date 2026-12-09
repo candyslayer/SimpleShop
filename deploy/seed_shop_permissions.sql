@@ -5,6 +5,7 @@ DECLARE
     d_ops UUID;
     d_crm UUID;
     d_sys UUID;
+    d_cfg UUID;
     m_id UUID;
     p_id UUID;
     page_rec RECORD;
@@ -37,10 +38,26 @@ BEGIN
             VALUES (d_sys, t_rec.id, '商城配置', 1, '/shop-sys', 30, true, true);
         END IF;
 
+        -- 3.1 子目录: 商城设置 (挂在商城配置 d_sys 下)
+        SELECT id INTO d_cfg FROM sys_menu WHERE tenant_id = t_rec.id AND path = '/shop/config' AND type = 1 LIMIT 1;
+        IF d_cfg IS NULL THEN
+            UPDATE sys_menu SET parent_id = d_sys WHERE tenant_id = t_rec.id AND parent_id IN (
+                SELECT id FROM sys_menu WHERE tenant_id = t_rec.id AND path = '/shop/config' AND type = 2
+            );
+            DELETE FROM sys_role_menus WHERE tenant_id = t_rec.id AND menu_id IN (
+                SELECT id FROM sys_menu WHERE tenant_id = t_rec.id AND path = '/shop/config' AND type = 2
+            );
+            DELETE FROM sys_menu WHERE tenant_id = t_rec.id AND path = '/shop/config' AND type = 2;
+            d_cfg := gen_random_uuid();
+            INSERT INTO sys_menu (id, tenant_id, parent_id, name, type, path, sort, visible, status)
+            VALUES (d_cfg, t_rec.id, d_sys, '商城设置', 1, '/shop/config', 5, true, true);
+        END IF;
+
         IF r_id IS NOT NULL THEN
             INSERT INTO sys_role_menus (tenant_id, role_id, menu_id) VALUES (t_rec.id, r_id, d_ops) ON CONFLICT DO NOTHING;
             INSERT INTO sys_role_menus (tenant_id, role_id, menu_id) VALUES (t_rec.id, r_id, d_crm) ON CONFLICT DO NOTHING;
             INSERT INTO sys_role_menus (tenant_id, role_id, menu_id) VALUES (t_rec.id, r_id, d_sys) ON CONFLICT DO NOTHING;
+            INSERT INTO sys_role_menus (tenant_id, role_id, menu_id) VALUES (t_rec.id, r_id, d_cfg) ON CONFLICT DO NOTHING;
         END IF;
 
         -- 4. 页面菜单 (Type = 2)
@@ -61,8 +78,16 @@ BEGIN
                 (d_sys, '提货点与核销', '/shop/store', 'shop/content/store', 'shop:store:manage', 2),
                 (d_sys, '物流与运费', '/shop/express', 'shop/content/express', 'shop:express:manage', 3),
                 (d_sys, '素材附件', '/shop/attachment', 'shop/content/attachment', 'shop:attachment:manage', 4),
-                (d_sys, '商城设置', '/shop/config', 'shop/platform/config', 'shop:platform:config', 5),
-                (d_sys, '微信与短信', '/shop/wechat-sms', 'shop/platform/wechat-sms', 'shop:platform:wechat', 6)
+                (d_cfg, 'PC管理后台配置', '/shop/config/pc-admin', 'shop/platform/config', 'shop:platform:config', 1),
+                (d_cfg, '商城基础与充值', '/shop/config/mall', 'shop/platform/config', 'shop:platform:config', 2),
+                (d_cfg, '应用配置', '/shop/config/app', 'shop/platform/config', 'shop:platform:config', 3),
+                (d_cfg, '支付配置', '/shop/config/pay', 'shop/platform/config', 'shop:platform:config', 4),
+                (d_cfg, '文件上传配置', '/shop/config/upload', 'shop/platform/config', 'shop:platform:config', 5),
+                (d_cfg, '第三方接口设置', '/shop/config/third-party', 'shop/platform/config', 'shop:platform:config', 6),
+                (d_cfg, '高级键值配置', '/shop/config/raw-kv', 'shop/platform/config', 'shop:platform:config', 7),
+                (d_sys, '组合数据', '/shop/group', 'shop/platform/group', 'shop:platform:config', 6),
+                (d_sys, '通知模板', '/shop/notice', 'shop/platform/notice', 'shop:platform:config', 7),
+                (d_sys, '微信与短信', '/shop/wechat-sms', 'shop/platform/wechat-sms', 'shop:platform:wechat', 8)
             ) AS v(parent_id, name, path, component, perm, sort)
         LOOP
             SELECT id INTO m_id FROM sys_menu WHERE tenant_id = t_rec.id AND path = page_rec.path AND type = 2 LIMIT 1;
@@ -70,6 +95,10 @@ BEGIN
                 m_id := gen_random_uuid();
                 INSERT INTO sys_menu (id, tenant_id, parent_id, name, type, path, component, permission_code, sort, visible, status)
                 VALUES (m_id, t_rec.id, page_rec.parent_id, page_rec.name, 2, page_rec.path, page_rec.component, page_rec.perm, page_rec.sort, true, true);
+            ELSE
+                UPDATE sys_menu
+                SET parent_id = page_rec.parent_id, name = page_rec.name, component = page_rec.component, permission_code = page_rec.perm, sort = page_rec.sort
+                WHERE id = m_id;
             END IF;
             IF r_id IS NOT NULL THEN
                 INSERT INTO sys_role_menus (tenant_id, role_id, menu_id) VALUES (t_rec.id, r_id, m_id) ON CONFLICT DO NOTHING;
@@ -99,14 +128,16 @@ BEGIN
                 ('/shop/store', '提货点管理', 'shop:store:manage', 1),
                 ('/shop/express', '物流运费管理', 'shop:express:manage', 1),
                 ('/shop/attachment', '素材附件管理', 'shop:attachment:manage', 1),
-                ('/shop/config', '系统配置管理', 'shop:platform:config', 1),
-                ('/shop/config', '平台兼容管理', 'shop:platform:system', 2),
+                ('/shop/config/pc-admin', '系统配置管理', 'shop:platform:config', 1),
+                ('/shop/config/pc-admin', '平台兼容管理', 'shop:platform:system', 2),
+                ('/shop/group', '组合数据管理', 'shop:platform:config', 1),
+                ('/shop/notice', '通知模板管理', 'shop:platform:config', 1),
                 ('/shop/wechat-sms', '微信配置管理', 'shop:platform:wechat', 1),
                 ('/shop/wechat-sms', '短信服务管理', 'shop:platform:sms', 2)
             ) AS b(page_path, btn_name, perm_code, sort)
         LOOP
             SELECT id INTO p_id FROM sys_menu WHERE tenant_id = t_rec.id AND path = btn_rec.page_path AND type = 2 LIMIT 1;
-            SELECT id INTO m_id FROM sys_menu WHERE tenant_id = t_rec.id AND permission_code = btn_rec.perm_code AND type = 3 LIMIT 1;
+            SELECT id INTO m_id FROM sys_menu WHERE tenant_id = t_rec.id AND parent_id = p_id AND permission_code = btn_rec.perm_code AND type = 3 LIMIT 1;
             IF m_id IS NULL THEN
                 m_id := gen_random_uuid();
                 INSERT INTO sys_menu (id, tenant_id, parent_id, name, type, permission_code, sort, visible, status)

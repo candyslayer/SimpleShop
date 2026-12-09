@@ -12,7 +12,7 @@ public sealed record CityTreeDto(int CityId, int ParentId, string Name, List<Cit
 public sealed record StorePickupDto(Guid Id, string Name, string Introduction, string Phone, string Address, string DetailedAddress, string Image, string Latitude, string Longitude, string DayTime);
 
 // Logistics
-public sealed record ExpressCompanyDto(Guid Id, string Code, string Name);
+public sealed record ExpressCompanyDto(Guid Id, string Code, string Name, int Sort = 0, bool IsShow = true);
 
 // Upload
 public sealed record FileResultDto(string FileName, string ExtName, long FileSize, string Url, string Type);

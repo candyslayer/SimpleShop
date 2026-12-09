@@ -23,6 +23,9 @@ export const deleteExpress = (id) => request({ url: '/api/admin/express/delete',
 export const getShippingTemplates = (params) => request({ url: '/api/admin/express/shipping/templates/list', method: 'get', params })
 export const saveShippingTemplate = (data) => request({ url: '/api/admin/express/shipping/templates/save', method: 'post', data })
 export const deleteShippingTemplate = (id) => request({ url: '/api/admin/express/shipping/templates/delete', method: 'get', params: { id } })
+export const getShippingRegionList = (tempId) => request({ url: '/api/admin/express/shipping/region/list', method: 'get', params: { tempId } })
+export const getShippingFreeList = (tempId) => request({ url: '/api/admin/express/shipping/free/list', method: 'get', params: { tempId } })
+export const getCityTree = () => request({ url: '/api/admin/system/city/list/tree', method: 'get' })
 
 // 附件与上传
 export const getAttachmentList = (params) => request({ url: '/api/admin/system/attachment/list', method: 'get', params })

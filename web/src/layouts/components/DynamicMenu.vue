@@ -7,32 +7,37 @@
     @click="handleMenuClick"
   >
     <template v-for="item in visibleMenuTree" :key="item.path || item.id">
-      <!-- 带有子菜单的目录 (Type === 1) -->
-      <a-sub-menu
-        v-if="item.children && item.children.length > 0"
-        :key="item.path || item.id"
-      >
+      <a-sub-menu v-if="item.children && item.children.length > 0" :key="item.path || item.id">
         <template #icon>
           <DynamicIcon :name="item.icon" />
         </template>
         <template #title>{{ item.name }}</template>
 
-        <a-menu-item
-          v-for="child in item.children"
-          :key="child.path || child.id"
-        >
-          <template #icon>
-            <DynamicIcon :name="child.icon" />
-          </template>
-          {{ child.name }}
-        </a-menu-item>
+        <template v-for="child in item.children" :key="child.path || child.id">
+          <a-sub-menu v-if="child.children && child.children.length > 0" :key="child.path || child.id">
+            <template #icon>
+              <DynamicIcon :name="child.icon" />
+            </template>
+            <template #title>{{ child.name }}</template>
+
+            <a-menu-item v-for="grand in child.children" :key="grand.path || grand.id">
+              <template #icon>
+                <DynamicIcon :name="grand.icon" />
+              </template>
+              {{ grand.name }}
+            </a-menu-item>
+          </a-sub-menu>
+
+          <a-menu-item v-else-if="child.type !== 1" :key="child.path">
+            <template #icon>
+              <DynamicIcon :name="child.icon" />
+            </template>
+            {{ child.name }}
+          </a-menu-item>
+        </template>
       </a-sub-menu>
 
-      <!-- 单级页面菜单 (Type === 2 且无子菜单) -->
-      <a-menu-item
-        v-else-if="item.type !== 1"
-        :key="item.path"
-      >
+      <a-menu-item v-else-if="item.type !== 1" :key="item.path">
         <template #icon>
           <DynamicIcon :name="item.icon" />
         </template>

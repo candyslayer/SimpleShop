@@ -69,6 +69,15 @@ const defaultIcons = {
   '/shop/express': 'CarOutlined',
   '/shop/attachment': 'PictureOutlined',
   '/shop/config': 'ToolOutlined',
+  '/shop/config/pc-admin': 'DesktopOutlined',
+  '/shop/config/mall': 'ShopOutlined',
+  '/shop/config/app': 'AppstoreOutlined',
+  '/shop/config/pay': 'PayCircleOutlined',
+  '/shop/config/upload': 'CloudUploadOutlined',
+  '/shop/config/third-party': 'ApiOutlined',
+  '/shop/config/raw-kv': 'CodeOutlined',
+  '/shop/group': 'DatabaseOutlined',
+  '/shop/notice': 'BellOutlined',
   '/shop/wechat-sms': 'MessageOutlined'
 }
 

@@ -26,7 +26,9 @@ public sealed record AdminStoreOrderDto(Guid Id, string OrderNo, Guid UserId, st
 
 // Express & Shipping Templates
 public sealed record AdminExpressRequest(Guid? Id, string Code, string Name, int Sort, bool IsShow);
+public sealed record AdminShippingRegionItem(int CityId, decimal First, decimal FirstPrice, decimal Renewal, decimal RenewalPrice, string Title);
+public sealed record AdminShippingFreeItem(int CityId, int Number, decimal Price, string Title);
 public sealed record AdminShippingTemplateDto(Guid Id, string Name, int Type, bool Appoint, int Sort);
-public sealed record AdminShippingTemplateRequest(Guid? Id, string Name, int Type, bool Appoint, int Sort);
+public sealed record AdminShippingTemplateRequest(Guid? Id, string Name, int Type, bool Appoint, int Sort, List<AdminShippingRegionItem>? Regions = null, List<AdminShippingFreeItem>? Frees = null);
 public sealed record AdminShippingRegionDto(Guid Id, Guid TempId, int CityId, decimal First, decimal FirstPrice, decimal Renewal, decimal RenewalPrice, int Type, string Title);
 public sealed record AdminShippingFreeDto(Guid Id, Guid TempId, int CityId, int Number, decimal Price, int Type, string Title);

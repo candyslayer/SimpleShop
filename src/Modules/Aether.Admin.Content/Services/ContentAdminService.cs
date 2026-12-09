@@ -551,7 +551,7 @@ public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUse
         if (!string.IsNullOrWhiteSpace(keywords)) query = query.Where(x => x.Name.Contains(keywords) || x.Code.Contains(keywords));
         var total = await query.LongCountAsync(ct);
         var items = await query.OrderBy(x => x.Sort).Skip((page - 1) * size).Take(size)
-            .Select(x => new ExpressCompanyDto(x.Id, x.Code, x.Name)).ToListAsync(ct);
+            .Select(x => new ExpressCompanyDto(x.Id, x.Code, x.Name, x.Sort, x.IsShow)).ToListAsync(ct);
         return new Page<ExpressCompanyDto>(items, total, page, size);
     }
 
@@ -559,7 +559,7 @@ public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUse
     {
         var tenantId = currentUser.Snapshot.TenantId;
         return await db.Set<ShopExpress>().AsNoTracking().Where(x => x.TenantId == tenantId && x.Id == id)
-            .Select(x => new ExpressCompanyDto(x.Id, x.Code, x.Name)).FirstOrDefaultAsync(ct)
+            .Select(x => new ExpressCompanyDto(x.Id, x.Code, x.Name, x.Sort, x.IsShow)).FirstOrDefaultAsync(ct)
             ?? throw new AppException(404, "物流公司不存在");
     }
 
@@ -586,7 +586,7 @@ public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUse
         entity.IsShow = req.IsShow;
         entity.UpdatedAt = now;
         await db.SaveChangesAsync(ct);
-        return new ExpressCompanyDto(entity.Id, entity.Code, entity.Name);
+        return new ExpressCompanyDto(entity.Id, entity.Code, entity.Name, entity.Sort, entity.IsShow);
     }
 
     public async Task DeleteExpressAsync(Guid id, CancellationToken ct)
@@ -639,6 +639,60 @@ public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUse
         entity.Sort = req.Sort;
         entity.UpdatedAt = now;
         await db.SaveChangesAsync(ct);
+
+        if (req.Regions is not null)
+        {
+            await db.Set<ShopShippingTemplateRegion>()
+                .Where(x => x.TenantId == tenantId && x.TempId == entity.Id)
+                .ExecuteDeleteAsync(ct);
+            foreach (var r in req.Regions)
+            {
+                db.Set<ShopShippingTemplateRegion>().Add(new ShopShippingTemplateRegion
+                {
+                    Id = Guid.NewGuid(),
+                    TenantId = tenantId,
+                    TempId = entity.Id,
+                    CityId = r.CityId,
+                    First = r.First,
+                    FirstPrice = r.FirstPrice,
+                    Renewal = r.Renewal,
+                    RenewalPrice = r.RenewalPrice,
+                    Type = req.Type,
+                    Title = r.Title,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                });
+            }
+        }
+
+        if (req.Frees is not null)
+        {
+            await db.Set<ShopShippingTemplateFree>()
+                .Where(x => x.TenantId == tenantId && x.TempId == entity.Id)
+                .ExecuteDeleteAsync(ct);
+            foreach (var f in req.Frees)
+            {
+                db.Set<ShopShippingTemplateFree>().Add(new ShopShippingTemplateFree
+                {
+                    Id = Guid.NewGuid(),
+                    TenantId = tenantId,
+                    TempId = entity.Id,
+                    CityId = f.CityId,
+                    Number = f.Number,
+                    Price = f.Price,
+                    Type = req.Type,
+                    Title = f.Title,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                });
+            }
+        }
+
+        if (req.Regions is not null || req.Frees is not null)
+        {
+            await db.SaveChangesAsync(ct);
+        }
+
         return new AdminShippingTemplateDto(entity.Id, entity.Name, entity.Type, entity.Appoint, entity.Sort);
     }
 

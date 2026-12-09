@@ -48,7 +48,26 @@ export const shopMenus = [
       { id: 'shop-store', name: '提货点与核销', type: 2, path: '/shop/store', component: 'shop/content/store', icon: 'EnvironmentOutlined', permissionCode: 'shop:store:manage', visible: true, status: true },
       { id: 'shop-express', name: '物流与运费', type: 2, path: '/shop/express', component: 'shop/content/express', icon: 'CarOutlined', permissionCode: 'shop:express:manage', visible: true, status: true },
       { id: 'shop-attachment', name: '素材附件', type: 2, path: '/shop/attachment', component: 'shop/content/attachment', icon: 'PictureOutlined', permissionCode: 'shop:attachment:manage', visible: true, status: true },
-      { id: 'shop-config', name: '商城设置', type: 2, path: '/shop/config', component: 'shop/platform/config', icon: 'ToolOutlined', permissionCode: 'shop:platform:config', visible: true, status: true },
+      {
+        id: 'shop-config',
+        name: '商城设置',
+        type: 1,
+        path: '/shop/config',
+        icon: 'ToolOutlined',
+        visible: true,
+        status: true,
+        children: [
+          { id: 'shop-config-pc', name: 'PC管理后台配置', type: 2, path: '/shop/config/pc-admin', component: 'shop/platform/config', icon: 'DesktopOutlined', permissionCode: 'shop:platform:config', visible: true, status: true },
+          { id: 'shop-config-mall', name: '商城基础与充值', type: 2, path: '/shop/config/mall', component: 'shop/platform/config', icon: 'ShopOutlined', permissionCode: 'shop:platform:config', visible: true, status: true },
+          { id: 'shop-config-app', name: '应用配置', type: 2, path: '/shop/config/app', component: 'shop/platform/config', icon: 'AppstoreOutlined', permissionCode: 'shop:platform:config', visible: true, status: true },
+          { id: 'shop-config-pay', name: '支付配置', type: 2, path: '/shop/config/pay', component: 'shop/platform/config', icon: 'PayCircleOutlined', permissionCode: 'shop:platform:config', visible: true, status: true },
+          { id: 'shop-config-upload', name: '文件上传配置', type: 2, path: '/shop/config/upload', component: 'shop/platform/config', icon: 'CloudUploadOutlined', permissionCode: 'shop:platform:config', visible: true, status: true },
+          { id: 'shop-config-third', name: '第三方接口设置', type: 2, path: '/shop/config/third-party', component: 'shop/platform/config', icon: 'ApiOutlined', permissionCode: 'shop:platform:config', visible: true, status: true },
+          { id: 'shop-config-kv', name: '高级键值配置', type: 2, path: '/shop/config/raw-kv', component: 'shop/platform/config', icon: 'CodeOutlined', permissionCode: 'shop:platform:config', visible: true, status: true }
+        ]
+      },
+      { id: 'shop-group', name: '组合数据', type: 2, path: '/shop/group', component: 'shop/platform/group', icon: 'DatabaseOutlined', permissionCode: 'shop:platform:config', visible: true, status: true },
+      { id: 'shop-notice', name: '通知模板', type: 2, path: '/shop/notice', component: 'shop/platform/notice', icon: 'BellOutlined', permissionCode: 'shop:platform:config', visible: true, status: true },
       { id: 'shop-wechat-sms', name: '微信与短信', type: 2, path: '/shop/wechat-sms', component: 'shop/platform/wechat-sms', icon: 'MessageOutlined', permissionCode: 'shop:platform:wechat', visible: true, status: true }
     ]
   }
