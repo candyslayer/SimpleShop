@@ -11,9 +11,11 @@ export const getStoreList = (params) => request({ url: '/api/admin/system/store/
 export const saveStore = (data) => request({ url: '/api/admin/system/store/save', method: 'post', data })
 export const deleteStore = (id) => request({ url: '/api/admin/system/store/delete', method: 'get', params: { id } })
 export const updateStoreStatus = (id, status) => request({ url: '/api/admin/system/store/update/status', method: 'get', params: { id, status } })
+export const getStoreCount = () => request({ url: '/api/admin/system/store/getCount', method: 'get' })
 export const getStoreStaffList = (params) => request({ url: '/api/admin/system/store/staff/list', method: 'get', params })
 export const saveStoreStaff = (data) => request({ url: '/api/admin/system/store/staff/save', method: 'post', data })
 export const deleteStoreStaff = (id) => request({ url: '/api/admin/system/store/staff/delete', method: 'get', params: { id } })
+export const updateStoreStaffStatus = (id, status) => request({ url: '/api/admin/system/store/staff/update/status', method: 'get', params: { id, status } })
 export const getStoreOrderList = (params) => request({ url: '/api/admin/system/store/order/list', method: 'post', params })
 
 // 物流公司 & 运费模板

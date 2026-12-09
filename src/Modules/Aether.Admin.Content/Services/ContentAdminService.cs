@@ -396,7 +396,7 @@ public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUse
         if (!string.IsNullOrWhiteSpace(keywords)) query = query.Where(x => x.Name.Contains(keywords) || x.Phone.Contains(keywords));
         var total = await query.LongCountAsync(ct);
         var items = await query.OrderByDescending(x => x.CreatedAt).Skip((page - 1) * size).Take(size)
-            .Select(x => new StorePickupDto(x.Id, x.Name, x.Introduction, x.Phone, x.Address, x.DetailedAddress, x.Image, x.Latitude, x.Longitude, x.DayTime))
+            .Select(x => new StorePickupDto(x.Id, x.Name, x.Introduction, x.Phone, x.Address, x.DetailedAddress, x.Image, x.Latitude, x.Longitude, x.DayTime, x.IsShow))
             .ToListAsync(ct);
         return new Page<StorePickupDto>(items, total, page, size);
     }
@@ -405,7 +405,7 @@ public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUse
     {
         var tenantId = currentUser.Snapshot.TenantId;
         return await db.Set<ShopStore>().AsNoTracking().Where(x => x.TenantId == tenantId && x.Id == id)
-            .Select(x => new StorePickupDto(x.Id, x.Name, x.Introduction, x.Phone, x.Address, x.DetailedAddress, x.Image, x.Latitude, x.Longitude, x.DayTime))
+            .Select(x => new StorePickupDto(x.Id, x.Name, x.Introduction, x.Phone, x.Address, x.DetailedAddress, x.Image, x.Latitude, x.Longitude, x.DayTime, x.IsShow))
             .FirstOrDefaultAsync(ct) ?? throw new AppException(404, "提货点不存在");
     }
 
@@ -437,7 +437,7 @@ public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUse
         entity.IsShow = req.IsShow;
         entity.UpdatedAt = now;
         await db.SaveChangesAsync(ct);
-        return new StorePickupDto(entity.Id, entity.Name, entity.Introduction, entity.Phone, entity.Address, entity.DetailedAddress, entity.Image, entity.Latitude, entity.Longitude, entity.DayTime);
+        return new StorePickupDto(entity.Id, entity.Name, entity.Introduction, entity.Phone, entity.Address, entity.DetailedAddress, entity.Image, entity.Latitude, entity.Longitude, entity.DayTime, entity.IsShow);
     }
 
     public async Task DeleteStoreAsync(Guid id, CancellationToken ct)
