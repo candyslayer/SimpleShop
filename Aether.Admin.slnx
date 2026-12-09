@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/src/">
+    <Folder Name="/src/Framework/">
+      <Project Path="src/Framework/Aether.Admin.Common/Aether.Admin.Common.csproj" />
+      <Project Path="src/Framework/Aether.Admin.Data/Aether.Admin.Data.csproj" />
+      <Project Path="src/Framework/Aether.Admin.Security/Aether.Admin.Security.csproj" />
+      <Project Path="src/Framework/Aether.Admin.Framework/Aether.Admin.Framework.csproj" />
+    </Folder>
+    <Folder Name="/src/System/">
+      <Project Path="src/System/Aether.Admin.System/Aether.Admin.System.csproj" />
+    </Folder>
+    <Folder Name="/src/Modules/">
+      <Project Path="src/Modules/Aether.Admin.Inventory/Aether.Admin.Inventory.csproj" />
+    </Folder>
+    <Folder Name="/src/Host/">
+      <Project Path="src/Host/Aether.Admin.Api/Aether.Admin.Api.csproj" />
+    </Folder>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UnitTests/UnitTests.csproj" />
+    <Project Path="tests/IntegrationTests/IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/DbAdmin/DbAdmin.csproj" />
+  </Folder>
+</Solution>

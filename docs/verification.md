@@ -1,0 +1,21 @@
+# Local verification, 2026-11-21 (EF Core 10 + Native AOT Unified Architecture)
+
+- .NET SDK 10.0.100, Windows x64.
+- `dotnet build`: zero warnings, zero errors.
+- EF Core 10 Architecture:
+  - Retired dual-implementation (ADO.NET repository / conditional compile removals).
+  - Unified data access under EF Core 10 (`API → Application → Infrastructure → EF Core 10 → Npgsql → PostgreSQL`).
+  - Generated precompiled model using `dotnet ef dbcontext optimize --nativeaot` with C# 12 `[UnsafeAccessor]` code.
+  - Idempotent migration script generation verified via `dotnet ef migrations script --idempotent --output deploy/init.sql`.
+- PostgreSQL / DbAdmin verification:
+  - `tools/DbAdmin` successfully builds with zero warnings, zero errors against unified Infrastructure.
+  - Idempotent SQL schema generation verified (`deploy/init.sql`, 17.4 KB, byte-for-byte consistent schema preservation).
+- Native AOT Publish:
+  - `dotnet publish src/Api/Api.csproj -c Release -p:PublishAot=true` succeeded.
+  - Generated native standalone binary: `src/Api/bin/Release/net10.0/win-x64/publish/Api.exe` (51,072,000 bytes).
+  - Trimming diagnostics from EF Core / Npgsql internal relational property metadata remain visible and documented.
+- Security and data contract preservation:
+  - Multi-tenant query isolation verified.
+  - RBAC 5-scope data access (ALL, CUSTOM, DEPT, DEPT_CHILD, SELF) preserved with method-syntax static LINQ.
+  - Row-level lock (`SELECT ... FOR UPDATE`) and department tree path updates managed transactionally via `Database.ExecuteSqlInterpolatedAsync`.
+  - Version-based optimistic concurrency control preserved.

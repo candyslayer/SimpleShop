@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Framework\Aether.Admin.Common\Aether.Admin.Common.csproj" />
+    <ProjectReference Include="..\..\src\Framework\Aether.Admin.Data\Aether.Admin.Data.csproj" />
+    <ProjectReference Include="..\..\src\Framework\Aether.Admin.Security\Aether.Admin.Security.csproj" />
+    <ProjectReference Include="..\..\src\Framework\Aether.Admin.Framework\Aether.Admin.Framework.csproj" />
+    <ProjectReference Include="..\..\src\System\Aether.Admin.System\Aether.Admin.System.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Aether.Admin.Inventory\Aether.Admin.Inventory.csproj" />
+    <ProjectReference Include="..\..\src\Host\Aether.Admin.Api\Aether.Admin.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
