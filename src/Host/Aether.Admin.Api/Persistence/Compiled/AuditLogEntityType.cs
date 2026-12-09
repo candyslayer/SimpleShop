@@ -687,7 +687,7 @@ public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)
     runtimeEntityType.SetOriginalValuesFactory(
         ISnapshot (IInternalEntry source) =>
         {
-            var structuralType = ((AuditLog)(source.Entity));
+            var structuralType5 = ((AuditLog)(source.Entity));
             return ((ISnapshot)(new Snapshot<long, DateTimeOffset, long, string, string, string, string, string, int, Guid, string, Guid?>(((ValueComparer<long>)(((IProperty)id).GetValueComparer())).Snapshot(source.GetCurrentValue<long>(id)), ((ValueComparer<DateTimeOffset>)(((IProperty)createdAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(createdAt)), ((ValueComparer<long>)(((IProperty)durationMs).GetValueComparer())).Snapshot(source.GetCurrentValue<long>(durationMs)), (source.GetCurrentValue<string>(endpoint) == null ? null : ((ValueComparer<string>)(((IProperty)endpoint).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(endpoint))), (source.GetCurrentValue<string>(executionLogs) == null ? null : ((ValueComparer<string>)(((IProperty)executionLogs).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(executionLogs))), (source.GetCurrentValue<string>(ip) == null ? null : ((ValueComparer<string>)(((IProperty)ip).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(ip))), (source.GetCurrentValue<string>(method) == null ? null : ((ValueComparer<string>)(((IProperty)method).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(method))), (source.GetCurrentValue<string>(parameters) == null ? null : ((ValueComparer<string>)(((IProperty)parameters).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(parameters))), ((ValueComparer<int>)(((IProperty)result).GetValueComparer())).Snapshot(source.GetCurrentValue<int>(result)), ((ValueComparer<Guid>)(((IProperty)tenantId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)), (source.GetCurrentValue<string>(traceId) == null ? null : ((ValueComparer<string>)(((IProperty)traceId).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(traceId))), (source.GetCurrentValue<Guid?>(userId) == null ? null : ((ValueComparer<Guid?>)(((IProperty)userId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid?>(userId))))));
         });
     runtimeEntityType.SetStoreGeneratedValuesFactory(
@@ -701,7 +701,7 @@ public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)
     runtimeEntityType.SetRelationshipSnapshotFactory(
         ISnapshot (IInternalEntry source) =>
         {
-            var structuralType = ((AuditLog)(source.Entity));
+            var structuralType5 = ((AuditLog)(source.Entity));
             return ((ISnapshot)(new Snapshot<long, Guid>(((ValueComparer<long>)(((IProperty)id).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<long>(id)), ((ValueComparer<Guid>)(((IProperty)tenantId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)))));
         });
     runtimeEntityType.SetCounts(new PropertyCounts(

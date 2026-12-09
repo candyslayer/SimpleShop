@@ -230,7 +230,7 @@ namespace Aether.Host.Persistence.Compiled
             runtimeEntityType.SetOriginalValuesFactory(
                 ISnapshot (IInternalEntry source) =>
                 {
-                    var structuralType = ((RoleMenu)(source.Entity));
+                    var structuralType5 = ((RoleMenu)(source.Entity));
                     return ((ISnapshot)(new Snapshot<Guid, Guid, Guid>(((ValueComparer<Guid>)(((IProperty)tenantId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)), ((ValueComparer<Guid>)(((IProperty)roleId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(roleId)), ((ValueComparer<Guid>)(((IProperty)menuId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(menuId)))));
                 });
             runtimeEntityType.SetStoreGeneratedValuesFactory(
@@ -244,7 +244,7 @@ namespace Aether.Host.Persistence.Compiled
             runtimeEntityType.SetRelationshipSnapshotFactory(
                 ISnapshot (IInternalEntry source) =>
                 {
-                    var structuralType = ((RoleMenu)(source.Entity));
+                    var structuralType5 = ((RoleMenu)(source.Entity));
                     return ((ISnapshot)(new Snapshot<Guid, Guid, Guid>(((ValueComparer<Guid>)(((IProperty)tenantId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)), ((ValueComparer<Guid>)(((IProperty)roleId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(roleId)), ((ValueComparer<Guid>)(((IProperty)menuId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(menuId)))));
                 });
             runtimeEntityType.SetCounts(new PropertyCounts(

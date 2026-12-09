@@ -742,7 +742,7 @@ public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)
     runtimeEntityType.SetOriginalValuesFactory(
         ISnapshot (IInternalEntry source) =>
         {
-            var structuralType = ((Department)(source.Entity));
+            var structuralType5 = ((Department)(source.Entity));
             return ((ISnapshot)(new Snapshot<Guid, DateTimeOffset, Guid?, string, Guid, Guid?, int, bool, Guid, string, DateTimeOffset, long>(((ValueComparer<Guid>)(((IProperty)id).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(id)), ((ValueComparer<DateTimeOffset>)(((IProperty)createdAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(createdAt)), (source.GetCurrentValue<Guid?>(leaderId) == null ? null : ((ValueComparer<Guid?>)(((IProperty)leaderId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid?>(leaderId))), (source.GetCurrentValue<string>(name) == null ? null : ((ValueComparer<string>)(((IProperty)name).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(name))), ((ValueComparer<Guid>)(((IProperty)organizationId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(organizationId)), (source.GetCurrentValue<Guid?>(parentId) == null ? null : ((ValueComparer<Guid?>)(((IProperty)parentId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid?>(parentId))), ((ValueComparer<int>)(((IProperty)sort).GetValueComparer())).Snapshot(source.GetCurrentValue<int>(sort)), ((ValueComparer<bool>)(((IProperty)status).GetValueComparer())).Snapshot(source.GetCurrentValue<bool>(status)), ((ValueComparer<Guid>)(((IProperty)tenantId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)), (source.GetCurrentValue<string>(treePath) == null ? null : ((ValueComparer<string>)(((IProperty)treePath).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(treePath))), ((ValueComparer<DateTimeOffset>)(((IProperty)updatedAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(updatedAt)), ((ValueComparer<long>)(((IProperty)version).GetValueComparer())).Snapshot(source.GetCurrentValue<long>(version)))));
         });
     runtimeEntityType.SetStoreGeneratedValuesFactory(
@@ -756,7 +756,7 @@ public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)
     runtimeEntityType.SetRelationshipSnapshotFactory(
         ISnapshot (IInternalEntry source) =>
         {
-            var structuralType = ((Department)(source.Entity));
+            var structuralType5 = ((Department)(source.Entity));
             return ((ISnapshot)(new Snapshot<Guid, Guid?, Guid, Guid?, Guid>(((ValueComparer<Guid>)(((IProperty)id).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(id)), (source.GetCurrentValue<Guid?>(leaderId) == null ? null : ((ValueComparer<Guid?>)(((IProperty)leaderId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid?>(leaderId))), ((ValueComparer<Guid>)(((IProperty)organizationId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(organizationId)), (source.GetCurrentValue<Guid?>(parentId) == null ? null : ((ValueComparer<Guid?>)(((IProperty)parentId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid?>(parentId))), ((ValueComparer<Guid>)(((IProperty)tenantId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)))));
         });
     runtimeEntityType.SetCounts(new PropertyCounts(

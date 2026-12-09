@@ -22,6 +22,12 @@
     <ProjectReference Include="../../Framework/Aether.Admin.Framework/Aether.Admin.Framework.csproj" />
     <ProjectReference Include="../../System/Aether.Admin.System/Aether.Admin.System.csproj" />
     <ProjectReference Include="../../Modules/Aether.Admin.Inventory/Aether.Admin.Inventory.csproj" />
+    <ProjectReference Include="../../Modules/Aether.Admin.Member/Aether.Admin.Member.csproj" />
+    <ProjectReference Include="../../Modules/Aether.Admin.Product/Aether.Admin.Product.csproj" />
+    <ProjectReference Include="../../Modules/Aether.Admin.Marketing/Aether.Admin.Marketing.csproj" />
+    <ProjectReference Include="../../Modules/Aether.Admin.Order/Aether.Admin.Order.csproj" />
+    <ProjectReference Include="../../Modules/Aether.Admin.Content/Aether.Admin.Content.csproj" />
+    <ProjectReference Include="../../Modules/Aether.Admin.Platform/Aether.Admin.Platform.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
       <PrivateAssets>all</PrivateAssets>

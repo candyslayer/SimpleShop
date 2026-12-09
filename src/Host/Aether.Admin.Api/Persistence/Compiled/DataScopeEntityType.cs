@@ -458,7 +458,7 @@ namespace Aether.Host.Persistence.Compiled
             runtimeEntityType.SetOriginalValuesFactory(
                 ISnapshot (IInternalEntry source) =>
                 {
-                    var structuralType = ((DataScope)(source.Entity));
+                    var structuralType5 = ((DataScope)(source.Entity));
                     return ((ISnapshot)(new Snapshot<Guid, DateTimeOffset, Guid, DataScopeType, Guid, DateTimeOffset, long>(((ValueComparer<Guid>)(((IProperty)id).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(id)), ((ValueComparer<DateTimeOffset>)(((IProperty)createdAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(createdAt)), ((ValueComparer<Guid>)(((IProperty)roleId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(roleId)), ((ValueComparer<DataScopeType>)(((IProperty)scopeType).GetValueComparer())).Snapshot(source.GetCurrentValue<DataScopeType>(scopeType)), ((ValueComparer<Guid>)(((IProperty)tenantId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)), ((ValueComparer<DateTimeOffset>)(((IProperty)updatedAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(updatedAt)), ((ValueComparer<long>)(((IProperty)version).GetValueComparer())).Snapshot(source.GetCurrentValue<long>(version)))));
                 });
             runtimeEntityType.SetStoreGeneratedValuesFactory(
@@ -472,7 +472,7 @@ namespace Aether.Host.Persistence.Compiled
             runtimeEntityType.SetRelationshipSnapshotFactory(
                 ISnapshot (IInternalEntry source) =>
                 {
-                    var structuralType = ((DataScope)(source.Entity));
+                    var structuralType5 = ((DataScope)(source.Entity));
                     return ((ISnapshot)(new Snapshot<Guid, Guid, Guid>(((ValueComparer<Guid>)(((IProperty)id).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(id)), ((ValueComparer<Guid>)(((IProperty)roleId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(roleId)), ((ValueComparer<Guid>)(((IProperty)tenantId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)))));
                 });
             runtimeEntityType.SetCounts(new PropertyCounts(

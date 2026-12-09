@@ -11,6 +11,12 @@
     </Folder>
     <Folder Name="/src/Modules/">
       <Project Path="src/Modules/Aether.Admin.Inventory/Aether.Admin.Inventory.csproj" />
+      <Project Path="src/Modules/Aether.Admin.Member/Aether.Admin.Member.csproj" />
+      <Project Path="src/Modules/Aether.Admin.Product/Aether.Admin.Product.csproj" />
+      <Project Path="src/Modules/Aether.Admin.Marketing/Aether.Admin.Marketing.csproj" />
+      <Project Path="src/Modules/Aether.Admin.Order/Aether.Admin.Order.csproj" />
+      <Project Path="src/Modules/Aether.Admin.Content/Aether.Admin.Content.csproj" />
+      <Project Path="src/Modules/Aether.Admin.Platform/Aether.Admin.Platform.csproj" />
     </Folder>
     <Folder Name="/src/Host/">
       <Project Path="src/Host/Aether.Admin.Api/Aether.Admin.Api.csproj" />

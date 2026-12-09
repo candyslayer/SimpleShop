@@ -7,7 +7,13 @@ using Aether.Framework.Caching;
 using Aether.Framework.DependencyInjection;
 using Aether.Framework.Exceptions;
 using Aether.Host;
+using Aether.Modules.Content;
 using Aether.Modules.Inventory;
+using Aether.Modules.Marketing;
+using Aether.Modules.Member;
+using Aether.Modules.Order;
+using Aether.Modules.Platform;
+using Aether.Modules.Product;
 using Aether.Security.Extensions;
 using Aether.Security.Models;
 using Aether.System;
@@ -64,6 +70,12 @@ builder.Services.AddSingleton(new AvatarStorageOptions(
     allowedAvatarExtensions.Length > 0 ? allowedAvatarExtensions : AvatarStorageOptions.Default.AllowedExtensions));
 builder.Services.AddSystemModule();
 builder.Services.AddInventoryModule();
+builder.Services.AddMemberModule();
+builder.Services.AddProductModule();
+builder.Services.AddMarketingModule();
+builder.Services.AddOrderModule();
+builder.Services.AddContentModule();
+builder.Services.AddPlatformModule();
 
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("postgresql")
@@ -114,6 +126,12 @@ app.MapHealthChecks("/health/ready");
 // Modular Minimal API endpoints
 app.MapSystemModule();
 app.MapInventoryModule();
+app.MapMemberModule();
+app.MapProductModule();
+app.MapMarketingModule();
+app.MapOrderModule();
+app.MapContentModule();
+app.MapPlatformModule();
 
 app.Run();
 

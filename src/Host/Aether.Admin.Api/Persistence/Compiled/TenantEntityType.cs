@@ -468,7 +468,7 @@ public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)
     runtimeEntityType.SetOriginalValuesFactory(
         ISnapshot (IInternalEntry source) =>
         {
-            var structuralType = ((Tenant)(source.Entity));
+            var structuralType5 = ((Tenant)(source.Entity));
             return ((ISnapshot)(new Snapshot<Guid, string, DateTimeOffset, DateTimeOffset?, string, long, bool, DateTimeOffset>(((ValueComparer<Guid>)(((IProperty)id).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(id)), (source.GetCurrentValue<string>(code) == null ? null : ((ValueComparer<string>)(((IProperty)code).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(code))), ((ValueComparer<DateTimeOffset>)(((IProperty)createdAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(createdAt)), (source.GetCurrentValue<DateTimeOffset?>(expireTime) == null ? null : ((ValueComparer<DateTimeOffset?>)(((IProperty)expireTime).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset?>(expireTime))), (source.GetCurrentValue<string>(name) == null ? null : ((ValueComparer<string>)(((IProperty)name).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(name))), ((ValueComparer<long>)(((IProperty)permissionVersion).GetValueComparer())).Snapshot(source.GetCurrentValue<long>(permissionVersion)), ((ValueComparer<bool>)(((IProperty)status).GetValueComparer())).Snapshot(source.GetCurrentValue<bool>(status)), ((ValueComparer<DateTimeOffset>)(((IProperty)updatedAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(updatedAt)))));
         });
     runtimeEntityType.SetStoreGeneratedValuesFactory(
@@ -482,7 +482,7 @@ public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)
     runtimeEntityType.SetRelationshipSnapshotFactory(
         ISnapshot (IInternalEntry source) =>
         {
-            var structuralType = ((Tenant)(source.Entity));
+            var structuralType5 = ((Tenant)(source.Entity));
             return ((ISnapshot)(new Snapshot<Guid>(((ValueComparer<Guid>)(((IProperty)id).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(id)))));
         });
     runtimeEntityType.SetCounts(new PropertyCounts(
