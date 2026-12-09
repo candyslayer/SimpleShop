@@ -5,6 +5,7 @@ using Aether.Common.Validation;
 using Aether.Data.Context;
 using Aether.Modules.Content.Dtos;
 using Aether.Modules.Content.Entities;
+using Aether.Modules.Content.Options;
 using Aether.Modules.Member.Auth;
 using Aether.Modules.Member.Dtos;
 using Aether.Modules.Member.Entities;
@@ -51,7 +52,8 @@ public sealed class ContentService(
     IShopCurrentUser currentUser,
     IShopTenantResolver tenantResolver,
     IShopTokenService tokenService,
-    IPasswordService passwordService) : IContentService
+    IPasswordService passwordService,
+    ShopStorageOptions storageOptions) : IContentService
 {
     public Task<List<ArticleCategoryDto>> GetArticleCategoriesAsync(CancellationToken ct)
     {
@@ -191,14 +193,15 @@ public sealed class ContentService(
         if (file is null || file.Length == 0)
             throw new AppException(400, "请选择要上传的图片");
 
-        if (file.Length > 5 * 1024 * 1024)
-            throw new AppException(400, "图片大小不能超过 5MB");
+        if (file.Length > storageOptions.MaxFileSizeBytes)
+            throw new AppException(400, "图片大小超出限制");
 
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (ext is not (".jpg" or ".jpeg" or ".png" or ".webp" or ".gif"))
+        if (!storageOptions.AllowedImageExtensions.Contains(ext, StringComparer.OrdinalIgnoreCase))
             throw new AppException(400, "不支持的图片格式");
 
-        var folder = Path.Combine(AppContext.BaseDirectory, "uploads", "shop", string.IsNullOrWhiteSpace(model) ? "common" : model);
+        var sub = string.IsNullOrWhiteSpace(model) ? "common" : model;
+        var folder = Path.Combine(storageOptions.ResolveBaseDirectory(), sub);
         Directory.CreateDirectory(folder);
         var fileName = $"{Guid.NewGuid():N}{ext}";
         var fullPath = Path.Combine(folder, fileName);
@@ -208,7 +211,7 @@ public sealed class ContentService(
             await file.CopyToAsync(stream, ct);
         }
 
-        var url = $"/uploads/shop/{(string.IsNullOrWhiteSpace(model) ? "common" : model)}/{fileName}";
+        var url = $"{storageOptions.NormalizedRequestPath}/{sub}/{fileName}";
         return new FileResultDto(fileName, ext.TrimStart('.'), file.Length, url, file.ContentType);
     }
 

@@ -8,6 +8,7 @@ using Aether.Framework.DependencyInjection;
 using Aether.Framework.Exceptions;
 using Aether.Host;
 using Aether.Modules.Content;
+using Aether.Modules.Content.Options;
 using Aether.Modules.Inventory;
 using Aether.Modules.Marketing;
 using Aether.Modules.Member;
@@ -68,6 +69,20 @@ builder.Services.AddSingleton(new AvatarStorageOptions(
         ? maxAvatarBytes
         : AvatarStorageOptions.Default.MaxFileSizeBytes,
     allowedAvatarExtensions.Length > 0 ? allowedAvatarExtensions : AvatarStorageOptions.Default.AllowedExtensions));
+var shopStorageSection = builder.Configuration.GetSection("ShopStorage");
+var allowedShopExtensions = shopStorageSection.GetSection("AllowedImageExtensions")
+    .GetChildren()
+    .Select(c => c.Value)
+    .Where(v => !string.IsNullOrWhiteSpace(v))
+    .Cast<string>()
+    .ToArray();
+builder.Services.AddSingleton(new ShopStorageOptions(
+    shopStorageSection["LocalPath"] ?? ShopStorageOptions.Default.LocalPath,
+    shopStorageSection["RequestPath"] ?? ShopStorageOptions.Default.RequestPath,
+    long.TryParse(shopStorageSection["MaxFileSizeBytes"], out var maxShopBytes) && maxShopBytes > 0
+        ? maxShopBytes
+        : ShopStorageOptions.Default.MaxFileSizeBytes,
+    allowedShopExtensions.Length > 0 ? allowedShopExtensions : ShopStorageOptions.Default.AllowedImageExtensions));
 builder.Services.AddSystemModule();
 builder.Services.AddInventoryModule();
 builder.Services.AddMemberModule();

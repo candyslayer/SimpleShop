@@ -5,6 +5,7 @@ using Aether.Common.Validation;
 using Aether.Data.Context;
 using Aether.Modules.Content.Dtos;
 using Aether.Modules.Content.Entities;
+using Aether.Modules.Content.Options;
 using Aether.Modules.Order.Entities;
 using Aether.Modules.Product.Entities;
 using Aether.Security.Interfaces;
@@ -76,7 +77,7 @@ public interface IContentAdminService
     Task<byte[]> ExportProductsCsvAsync(CancellationToken ct);
 }
 
-public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUser) : IContentAdminService
+public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUser, ShopStorageOptions storageOptions) : IContentAdminService
 {
     public async Task<Page<ArticleListItemDto>> GetArticleListAsync(Guid? cid, string? keywords, int page, int size, CancellationToken ct)
     {
@@ -343,14 +344,14 @@ public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUse
     public async Task<FileResultDto> UploadAdminFileAsync(IFormFile multipart, string model, Guid? pid, bool isImage, CancellationToken ct)
     {
         if (multipart is null || multipart.Length == 0) throw new AppException(400, "请选择上传文件");
-        if (multipart.Length > 10 * 1024 * 1024) throw new AppException(400, "文件大小不能超过 10MB");
+        if (multipart.Length > storageOptions.MaxFileSizeBytes) throw new AppException(400, "文件大小超出限制");
 
         var ext = Path.GetExtension(multipart.FileName).ToLowerInvariant();
-        if (isImage && ext is not (".jpg" or ".jpeg" or ".png" or ".webp" or ".gif"))
+        if (isImage && !storageOptions.AllowedImageExtensions.Contains(ext, StringComparer.OrdinalIgnoreCase))
             throw new AppException(400, "不支持的图片格式");
 
         var sub = string.IsNullOrWhiteSpace(model) ? "admin" : model;
-        var folder = Path.Combine(AppContext.BaseDirectory, "uploads", "shop", sub);
+        var folder = Path.Combine(storageOptions.ResolveBaseDirectory(), sub);
         Directory.CreateDirectory(folder);
         var fileName = $"{Guid.NewGuid():N}{ext}";
         var fullPath = Path.Combine(folder, fileName);
@@ -360,7 +361,7 @@ public sealed class ContentAdminService(AppDbContext db, ICurrentUser currentUse
             await multipart.CopyToAsync(stream, ct);
         }
 
-        var url = $"/uploads/shop/{sub}/{fileName}";
+        var url = $"{storageOptions.NormalizedRequestPath}/{sub}/{fileName}";
         var tenantId = currentUser.Snapshot.TenantId;
         var now = DateTimeOffset.UtcNow;
         db.Set<ShopAttachment>().Add(new ShopAttachment

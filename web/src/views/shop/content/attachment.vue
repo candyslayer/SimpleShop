@@ -1,8 +1,11 @@
 <template>
   <a-card :bordered="false" title="素材附件管理">
     <template #extra>
-      <a-upload :show-upload-list="false" :custom-request="handleUpload">
-        <a-button type="primary">上传图片</a-button>
+      <a-upload :show-upload-list="false" accept="image/*" :custom-request="handleUpload">
+        <a-button type="primary">
+          <template #icon><UploadOutlined /></template>
+          上传图片
+        </a-button>
       </a-upload>
     </template>
     <a-table :data-source="list" :columns="cols" row-key="id" :pagination="false">
@@ -21,6 +24,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { message } from 'ant-design-vue'
+import { UploadOutlined } from '@ant-design/icons-vue'
 import { getAttachmentList, deleteAttachments, uploadAdminImage } from '@/api/shop/content'
 
 const list = ref([])

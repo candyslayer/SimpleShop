@@ -2,6 +2,7 @@ import request from '../request'
 
 // 文章管理
 export const getArticleList = (params) => request({ url: '/api/admin/article/list', method: 'get', params })
+export const getArticleInfo = (id) => request({ url: '/api/admin/article/info', method: 'get', params: { id } })
 export const saveArticle = (data) => request({ url: '/api/admin/article/save', method: 'post', data })
 export const deleteArticle = (id) => request({ url: '/api/admin/article/delete', method: 'get', params: { id } })
 

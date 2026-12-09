@@ -1,9 +1,11 @@
 using Aether.Modules.Content.Dtos;
+using Aether.Modules.Content.Options;
 using Aether.Modules.Content.Services;
 using Aether.Modules.Member.Auth;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using static Aether.Framework.Endpoints.EndpointHelper;
 
 namespace Aether.Modules.Content.Endpoints;
@@ -101,6 +103,31 @@ public static class ContentEndpoints
         wx.MapGet("/info/{id:guid}", (Guid id, IContentService service) =>
             Ok(service.GetWechatInfo(id)))
             .AllowAnonymous();
+
+        // 6. Uploaded Shop Static Files
+        var shopStorage = app.ServiceProvider.GetRequiredService<ShopStorageOptions>();
+        app.MapGet($"{shopStorage.NormalizedRequestPath}/{{sub}}/{{fileName}}", (string sub, string fileName, ShopStorageOptions options) =>
+        {
+            var safeSub = Path.GetFileName(sub);
+            var safeName = Path.GetFileName(fileName);
+            if (string.IsNullOrEmpty(safeSub) || string.IsNullOrEmpty(safeName))
+                return Results.NotFound();
+
+            var fullPath = Path.Combine(options.ResolveBaseDirectory(), safeSub, safeName);
+            if (!File.Exists(fullPath))
+                return Results.NotFound();
+
+            var ext = Path.GetExtension(safeName).ToLowerInvariant();
+            var contentType = ext switch
+            {
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                ".webp" => "image/webp",
+                ".gif" => "image/gif",
+                _ => "application/octet-stream"
+            };
+            return Results.File(fullPath, contentType);
+        }).WithTags("Files").AllowAnonymous();
 
         return app;
     }

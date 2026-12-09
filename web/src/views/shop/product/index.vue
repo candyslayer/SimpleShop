@@ -51,13 +51,44 @@
       </a-table>
     </a-card>
 
-    <a-modal v-model:open="modalOpen" :title="form.id ? '编辑商品' : '新增商品'" width="720px" :confirm-loading="saving" @ok="handleSave">
-      <a-form :model="form" :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
+    <a-modal v-model:open="modalOpen" :title="form.id ? '编辑商品' : '新增商品'" width="920px" :confirm-loading="saving" destroy-on-close @ok="handleSave">
+      <a-form :model="form" :label-col="{ span: 4 }" :wrapper-col="{ span: 19 }">
         <a-form-item label="商品名称" required><a-input v-model:value="form.storeName" /></a-form-item>
         <a-form-item label="商品分类" required>
           <a-tree-select v-model:value="form.categoryId" :tree-data="categoryTree" :field-names="{ label: 'name', value: 'id', children: 'child' }" placeholder="请选择分类" />
         </a-form-item>
-        <a-form-item label="主图 URL"><a-input v-model:value="form.image" /></a-form-item>
+        <a-form-item label="商品主图">
+          <a-upload
+            v-model:file-list="mainImageList"
+            list-type="picture-card"
+            accept="image/*"
+            :max-count="1"
+            :custom-request="handleMainImageUpload"
+            @remove="handleMainImageRemove"
+          >
+            <div v-if="mainImageList.length < 1">
+              <LoadingOutlined v-if="uploadingMain" />
+              <PlusOutlined v-else />
+              <div style="margin-top: 8px">上传主图</div>
+            </div>
+          </a-upload>
+        </a-form-item>
+        <a-form-item label="商品轮播图">
+          <a-upload
+            v-model:file-list="sliderImageList"
+            list-type="picture-card"
+            accept="image/*"
+            :max-count="5"
+            :custom-request="handleSliderUpload"
+            @remove="handleSliderRemove"
+          >
+            <div v-if="sliderImageList.length < 5">
+              <LoadingOutlined v-if="uploadingSlider" />
+              <PlusOutlined v-else />
+              <div style="margin-top: 8px">上传轮播图</div>
+            </div>
+          </a-upload>
+        </a-form-item>
         <a-form-item label="商品简介"><a-input v-model:value="form.storeInfo" /></a-form-item>
         <a-form-item label="关键词"><a-input v-model:value="form.keyword" /></a-form-item>
         <a-row :gutter="12">
@@ -76,7 +107,9 @@
             <a-checkbox v-model:checked="form.isPostage">包邮</a-checkbox>
           </a-space>
         </a-form-item>
-        <a-form-item label="商品详情"><a-textarea v-model:value="form.description" :rows="4" /></a-form-item>
+        <a-form-item label="商品详情">
+          <RichEditor v-model="form.description" />
+        </a-form-item>
       </a-form>
     </a-modal>
   </div>
@@ -85,10 +118,13 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { message } from 'ant-design-vue'
+import { PlusOutlined, LoadingOutlined } from '@ant-design/icons-vue'
 import {
   getProductList, getProductHeaders, getProductInfo, saveProduct, updateProduct,
   deleteProduct, putOnShell, offShell, getCategoryTree, exportProductsCsv
 } from '@/api/shop/product'
+import { uploadAdminImage } from '@/api/shop/content'
+import RichEditor from '@/components/RichEditor.vue'
 
 const headers = ref([])
 const categoryTree = ref([])
@@ -96,6 +132,10 @@ const list = ref([])
 const loading = ref(false)
 const saving = ref(false)
 const modalOpen = ref(false)
+const uploadingMain = ref(false)
+const uploadingSlider = ref(false)
+const mainImageList = ref([])
+const sliderImageList = ref([])
 
 const query = reactive({ type: 1, cateId: undefined, keywords: '', page: 1, size: 20 })
 const pagination = reactive({ current: 1, pageSize: 20, total: 0, showSizeChanger: true })
@@ -148,11 +188,72 @@ function handleTableChange(pag) {
 
 async function openModal(record) {
   Object.assign(form, defaultForm())
+  mainImageList.value = []
+  sliderImageList.value = []
   if (record?.id) {
     const detail = await getProductInfo(record.id)
     Object.assign(form, detail)
+    if (detail?.image) {
+      mainImageList.value = [{ uid: '-1', name: 'main', status: 'done', url: detail.image }]
+    }
+    try {
+      const arr = JSON.parse(detail?.sliderImage || '[]')
+      if (Array.isArray(arr)) {
+        sliderImageList.value = arr.map((url, i) => ({ uid: `-${i + 2}`, name: `slider-${i + 1}`, status: 'done', url }))
+      }
+    } catch {
+      sliderImageList.value = []
+    }
   }
   modalOpen.value = true
+}
+
+async function handleMainImageUpload({ file, onSuccess, onError }) {
+  uploadingMain.value = true
+  try {
+    const fd = new FormData()
+    fd.append('multipart', file)
+    const res = await uploadAdminImage(fd)
+    if (res?.url) {
+      form.image = res.url
+      mainImageList.value = [{ uid: file.uid, name: file.name, status: 'done', url: res.url }]
+      onSuccess?.(res)
+    }
+  } catch (e) {
+    onError?.(e)
+  } finally {
+    uploadingMain.value = false
+  }
+}
+
+function handleMainImageRemove() {
+  form.image = ''
+  mainImageList.value = []
+}
+
+async function handleSliderUpload({ file, onSuccess, onError }) {
+  uploadingSlider.value = true
+  try {
+    const fd = new FormData()
+    fd.append('multipart', file)
+    const res = await uploadAdminImage(fd)
+    if (res?.url) {
+      const next = [...sliderImageList.value.filter(i => i.status === 'done'), { uid: file.uid, name: file.name, status: 'done', url: res.url }]
+      sliderImageList.value = next
+      form.sliderImage = JSON.stringify(next.map(i => i.url))
+      onSuccess?.(res)
+    }
+  } catch (e) {
+    onError?.(e)
+  } finally {
+    uploadingSlider.value = false
+  }
+}
+
+function handleSliderRemove(file) {
+  const next = sliderImageList.value.filter(i => i.uid !== file.uid)
+  sliderImageList.value = next
+  form.sliderImage = JSON.stringify(next.map(i => i.url))
 }
 
 async function handleSave() {
