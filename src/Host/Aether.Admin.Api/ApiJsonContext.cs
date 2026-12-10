@@ -190,6 +190,7 @@ namespace Aether.Host;
 [JsonSerializable(typeof(ApiResponse<Page<AdminExtractApplyDto>>))]
 [JsonSerializable(typeof(ApiResponse<AdminRetailStatisticsDto>))]
 [JsonSerializable(typeof(ApiResponse<AdminRetailConfigDto>))]
+[JsonSerializable(typeof(ApiResponse<Page<AdminRetailUserDto>>))]
 [JsonSerializable(typeof(ApiResponse<Page<AdminRetailOrderDto>>))]
 [JsonSerializable(typeof(ApiResponse<Page<AdminSystemUserLevelDetailDto>>))]
 [JsonSerializable(typeof(ApiResponse<AdminSystemUserLevelDetailDto>))]

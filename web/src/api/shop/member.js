@@ -34,6 +34,10 @@ export const getFundsMonitorList = (params) => request({ url: '/api/admin/financ
 
 // 分销管理
 export const getRetailList = (params) => request({ url: '/api/admin/store/retail/list', method: 'get', params })
-export const getRetailStatistics = () => request({ url: '/api/admin/store/retail/statistics', method: 'get' })
+export const getRetailStatistics = (params) => request({ url: '/api/admin/store/retail/statistics', method: 'get', params })
 export const getRetailConfig = () => request({ url: '/api/admin/store/retail/spread/manage/get', method: 'get' })
 export const setRetailConfig = (data) => request({ url: '/api/admin/store/retail/spread/manage/set', method: 'post', data })
+export const getRetailSpreadUsers = (data) => request({ url: '/api/admin/store/retail/spread/userlist', method: 'post', data })
+export const getRetailSpreadOrders = (data) => request({ url: '/api/admin/store/retail/spread/orderlist', method: 'post', data })
+export const saveSpreadRelation = (params) => request({ url: '/api/admin/store/retail/spread/save', method: 'get', params })
+export const cleanSpreadRelation = (id) => request({ url: `/api/admin/store/retail/spread/clean/${id}`, method: 'get' })

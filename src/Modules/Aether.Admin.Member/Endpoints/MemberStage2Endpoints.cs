@@ -42,10 +42,11 @@ public static class MemberStage2Endpoints
 
         // 2. Retail / Spread
         var retail = app.MapGroup("/api/admin/store/retail").WithTags("AdminRetail").RequireAuthorization();
-        retail.MapGet("/list", async (IMemberStage2Service s, CancellationToken ct, string? keywords = null, int page = 1, int size = 20) =>
-            Ok(await s.GetRetailUserListAsync(keywords, page, size, ct)))
+        retail.MapGet("/list", async (IMemberStage2Service s, CancellationToken ct, string? keywords = null, string? dateLimit = null, int page = 1, int size = 20) =>
+            Ok(await s.GetRetailUserListAsync(keywords, dateLimit, page, size, ct)))
             .RequirePermission(MemberAdminPermissions.RetailManage);
-        retail.MapGet("/statistics", async (IMemberStage2Service s, CancellationToken ct) => Ok(await s.GetRetailStatisticsAsync(ct)))
+        retail.MapGet("/statistics", async (IMemberStage2Service s, CancellationToken ct, string? keywords = null, string? dateLimit = null) =>
+            Ok(await s.GetRetailStatisticsAsync(keywords, dateLimit, ct)))
             .RequirePermission(MemberAdminPermissions.RetailManage);
         retail.MapGet("/spread/manage/get", (IMemberStage2Service s) => Ok(s.GetRetailConfig()))
             .RequirePermission(MemberAdminPermissions.RetailManage);
@@ -57,9 +58,11 @@ public static class MemberStage2Endpoints
         retail.MapPost("/spread/orderlist", async (AdminRetailUserQueryRequest req, IMemberStage2Service s, CancellationToken ct) =>
             Ok(await s.GetRetailSpreadOrdersAsync(req, ct)))
             .RequirePermission(MemberAdminPermissions.RetailManage);
-        retail.MapGet("/spread/save", async (Guid uid, Guid spreadUid, IMemberStage2Service s, CancellationToken ct) =>
+        retail.MapGet("/spread/save", async (IMemberStage2Service s, CancellationToken ct, Guid? uid = null, Guid? spreadUid = null, Guid? currentUserId = null, Guid? spreadUserId = null) =>
         {
-            await s.SaveSpreadRelationAsync(uid, spreadUid, ct);
+            var targetUid = uid ?? currentUserId ?? throw new Aether.Common.Exceptions.AppException(400, "缺少用户ID");
+            var targetSpreadUid = spreadUid ?? spreadUserId ?? throw new Aether.Common.Exceptions.AppException(400, "缺少上级推广人ID");
+            await s.SaveSpreadRelationAsync(targetUid, targetSpreadUid, ct);
             return Done();
         }).RequirePermission(MemberAdminPermissions.RetailManage);
         retail.MapGet("/spread/clean/{id:guid}", async (Guid id, IMemberStage2Service s, CancellationToken ct) =>

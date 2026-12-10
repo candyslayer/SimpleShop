@@ -8,9 +8,37 @@ public sealed record AdminExtractUpdateRequest(Guid Id, int Status, string? Fail
 
 // Retail / Spread
 public sealed record AdminRetailStatisticsDto(int SpreadUserCount, int OrderCount, decimal TotalBrokerage, decimal ExtractBrokerage);
-public sealed record AdminRetailConfigDto(bool BrokerageFuncStatus, int StoreBrokerageRatio, int StoreBrokerageTwo, int BrokerageBindind, decimal UserExtractMinPrice);
-public sealed record AdminRetailUserQueryRequest(Guid UserId, int Type, string? Keywords, int Page = 1, int Size = 20);
-public sealed record AdminRetailOrderDto(Guid Id, string LinkId, string Title, decimal Price, decimal Balance, DateTimeOffset CreatedAt);
+public sealed record AdminRetailConfigDto(
+    bool BrokerageFuncStatus,
+    int StoreBrokerageStatus,
+    int StoreBrokerageRatio,
+    int StoreBrokerageTwo,
+    int BrokerageBindind,
+    decimal StoreBrokeragePrice,
+    int ExtractTime,
+    decimal UserExtractMinPrice,
+    string UserExtractBank);
+public sealed record AdminRetailUserQueryRequest(Guid UserId, int? Type = null, string? Keywords = null, string? DateLimit = null, int Page = 1, int Size = 20);
+public sealed record AdminRetailOrderDto(Guid Id, string LinkId, string Title, decimal Price, decimal Balance, int Status, string Mark, DateTimeOffset CreatedAt);
+public sealed record AdminRetailUserDto(
+    Guid Id,
+    string Account,
+    string Nickname,
+    string Avatar,
+    string Phone,
+    string RealName,
+    decimal BrokeragePrice,
+    decimal FreezeBrokerage,
+    int SpreadCount,
+    int SpreadOrderCount,
+    decimal SpreadOrderPrice,
+    decimal ExtractCountPrice,
+    int ExtractCountNum,
+    Guid? SpreadUid,
+    string? SpreadNickname,
+    DateTimeOffset? SpreadTime,
+    bool IsPromoter,
+    DateTimeOffset CreatedAt);
 
 // System User Level & Task
 public sealed record AdminSystemUserLevelRequest(Guid? Id, string Name, int Experience, bool IsShow, int Grade, int Discount, string Icon);
