@@ -14,6 +14,9 @@ namespace Aether.Host.Persistence.Compiled
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "<Component>k__BackingField")]
         public static extern ref string Component(Menu @this);
 
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "<Icon>k__BackingField")]
+        public static extern ref string Icon(Menu @this);
+
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "<Name>k__BackingField")]
         public static extern ref string Name(Menu @this);
 

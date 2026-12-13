@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<IMarketingRepository, MarketingRepository>();
         services.AddScoped<IMarketingService, MarketingService>();
         services.AddScoped<IMarketingAdminService, MarketingAdminService>();
+        services.AddScoped<IActivityService, ActivityService>();
         return services;
     }
 
@@ -26,6 +27,7 @@ public static class DependencyInjection
     {
         app.MapMarketingEndpoints();
         app.MapMarketingAdminEndpoints();
+        app.MapActivityEndpoints();
         return app;
     }
 }

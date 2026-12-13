@@ -441,5 +441,183 @@ BEGIN
     VALUES ('20261208101000_AddUserProfileFields', '10.0.12');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212171000_AddMarketingActivities') THEN
+    CREATE TABLE IF NOT EXISTS shop_seckill_manger (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        name character varying(64) NOT NULL,
+        start_time integer NOT NULL,
+        end_time integer NOT NULL,
+        img character varying(512) NOT NULL DEFAULT '',
+        silder_imgs character varying(2000) NOT NULL DEFAULT '',
+        sort integer NOT NULL DEFAULT 0,
+        status boolean NOT NULL DEFAULT true,
+        is_del boolean NOT NULL DEFAULT false,
+        version bigint NOT NULL DEFAULT 1,
+        created_at timestamp with time zone NOT NULL DEFAULT (now()),
+        updated_at timestamp with time zone NOT NULL DEFAULT (now()),
+        CONSTRAINT "PK_shop_seckill_manger" PRIMARY KEY (tenant_id, id)
+    );
+    CREATE INDEX IF NOT EXISTS "IX_shop_seckill_manger_tenant_id_status_is_del" ON shop_seckill_manger (tenant_id, status, is_del);
+
+    CREATE TABLE IF NOT EXISTS shop_seckill (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        product_id uuid NOT NULL,
+        time_id uuid NOT NULL,
+        title character varying(128) NOT NULL,
+        info character varying(255) NOT NULL DEFAULT '',
+        image character varying(512) NOT NULL,
+        images character varying(2000) NOT NULL DEFAULT '[]',
+        price numeric(18,2) NOT NULL,
+        ot_price numeric(18,2) NOT NULL,
+        cost numeric(18,2) NOT NULL,
+        stock integer NOT NULL,
+        sales integer NOT NULL DEFAULT 0,
+        quota integer NOT NULL DEFAULT 0,
+        num integer NOT NULL DEFAULT 1,
+        start_time timestamp with time zone NOT NULL,
+        stop_time timestamp with time zone NOT NULL,
+        status boolean NOT NULL DEFAULT true,
+        sort integer NOT NULL DEFAULT 0,
+        description text NOT NULL DEFAULT '',
+        is_del boolean NOT NULL DEFAULT false,
+        version bigint NOT NULL DEFAULT 1,
+        created_at timestamp with time zone NOT NULL DEFAULT (now()),
+        updated_at timestamp with time zone NOT NULL DEFAULT (now()),
+        CONSTRAINT "PK_shop_seckill" PRIMARY KEY (tenant_id, id)
+    );
+    CREATE INDEX IF NOT EXISTS "IX_shop_seckill_tenant_id_time_id_status_is_del" ON shop_seckill (tenant_id, time_id, status, is_del);
+
+    CREATE TABLE IF NOT EXISTS shop_combination (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        product_id uuid NOT NULL,
+        title character varying(128) NOT NULL,
+        info character varying(255) NOT NULL DEFAULT '',
+        image character varying(512) NOT NULL,
+        images character varying(2000) NOT NULL DEFAULT '[]',
+        price numeric(18,2) NOT NULL,
+        ot_price numeric(18,2) NOT NULL,
+        cost numeric(18,2) NOT NULL,
+        stock integer NOT NULL,
+        sales integer NOT NULL DEFAULT 0,
+        people integer NOT NULL DEFAULT 2,
+        effective_time integer NOT NULL DEFAULT 24,
+        start_time timestamp with time zone NOT NULL,
+        stop_time timestamp with time zone NOT NULL,
+        is_host boolean NOT NULL DEFAULT false,
+        is_show boolean NOT NULL DEFAULT true,
+        is_del boolean NOT NULL DEFAULT false,
+        sort integer NOT NULL DEFAULT 0,
+        description text NOT NULL DEFAULT '',
+        version bigint NOT NULL DEFAULT 1,
+        created_at timestamp with time zone NOT NULL DEFAULT (now()),
+        updated_at timestamp with time zone NOT NULL DEFAULT (now()),
+        CONSTRAINT "PK_shop_combination" PRIMARY KEY (tenant_id, id)
+    );
+    CREATE INDEX IF NOT EXISTS "IX_shop_combination_tenant_id_is_show_is_del" ON shop_combination (tenant_id, is_show, is_del);
+
+    CREATE TABLE IF NOT EXISTS shop_pink (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        cid uuid NOT NULL,
+        uid uuid NOT NULL,
+        nickname character varying(64) NOT NULL DEFAULT '',
+        avatar character varying(512) NOT NULL DEFAULT '',
+        order_id character varying(64) NOT NULL DEFAULT '',
+        total_num integer NOT NULL DEFAULT 1,
+        total_price numeric(18,2) NOT NULL,
+        people integer NOT NULL DEFAULT 2,
+        k_id uuid NOT NULL,
+        start_time timestamp with time zone NOT NULL,
+        stop_time timestamp with time zone NOT NULL,
+        status integer NOT NULL DEFAULT 1,
+        is_refund boolean NOT NULL DEFAULT false,
+        version bigint NOT NULL DEFAULT 1,
+        created_at timestamp with time zone NOT NULL DEFAULT (now()),
+        updated_at timestamp with time zone NOT NULL DEFAULT (now()),
+        CONSTRAINT "PK_shop_pink" PRIMARY KEY (tenant_id, id)
+    );
+    CREATE INDEX IF NOT EXISTS "IX_shop_pink_tenant_id_cid_status" ON shop_pink (tenant_id, cid, status);
+
+    CREATE TABLE IF NOT EXISTS shop_bargain (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        product_id uuid NOT NULL,
+        title character varying(128) NOT NULL,
+        info character varying(255) NOT NULL DEFAULT '',
+        image character varying(512) NOT NULL,
+        images character varying(2000) NOT NULL DEFAULT '[]',
+        price numeric(18,2) NOT NULL,
+        min_price numeric(18,2) NOT NULL,
+        bargain_max_price numeric(18,2) NOT NULL,
+        bargain_min_price numeric(18,2) NOT NULL,
+        bargain_num integer NOT NULL DEFAULT 5,
+        stock integer NOT NULL,
+        sales integer NOT NULL DEFAULT 0,
+        start_time timestamp with time zone NOT NULL,
+        stop_time timestamp with time zone NOT NULL,
+        status boolean NOT NULL DEFAULT true,
+        sort integer NOT NULL DEFAULT 0,
+        rule text NOT NULL DEFAULT '',
+        description text NOT NULL DEFAULT '',
+        is_del boolean NOT NULL DEFAULT false,
+        version bigint NOT NULL DEFAULT 1,
+        created_at timestamp with time zone NOT NULL DEFAULT (now()),
+        updated_at timestamp with time zone NOT NULL DEFAULT (now()),
+        CONSTRAINT "PK_shop_bargain" PRIMARY KEY (tenant_id, id)
+    );
+    CREATE INDEX IF NOT EXISTS "IX_shop_bargain_tenant_id_status_is_del" ON shop_bargain (tenant_id, status, is_del);
+
+    CREATE TABLE IF NOT EXISTS shop_bargain_user (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        bargain_id uuid NOT NULL,
+        uid uuid NOT NULL,
+        bargain_price numeric(18,2) NOT NULL,
+        bargain_price_min numeric(18,2) NOT NULL,
+        price numeric(18,2) NOT NULL DEFAULT 0,
+        status integer NOT NULL DEFAULT 1,
+        version bigint NOT NULL DEFAULT 1,
+        created_at timestamp with time zone NOT NULL DEFAULT (now()),
+        updated_at timestamp with time zone NOT NULL DEFAULT (now()),
+        CONSTRAINT "PK_shop_bargain_user" PRIMARY KEY (tenant_id, id)
+    );
+    CREATE INDEX IF NOT EXISTS "IX_shop_bargain_user_tenant_id_bargain_id_uid" ON shop_bargain_user (tenant_id, bargain_id, uid);
+
+    CREATE TABLE IF NOT EXISTS shop_bargain_user_help (
+        id uuid NOT NULL,
+        tenant_id uuid NOT NULL,
+        bargain_id uuid NOT NULL,
+        bargain_user_id uuid NOT NULL,
+        uid uuid NOT NULL,
+        nickname character varying(64) NOT NULL DEFAULT '',
+        avatar character varying(512) NOT NULL DEFAULT '',
+        price numeric(18,2) NOT NULL,
+        version bigint NOT NULL DEFAULT 1,
+        created_at timestamp with time zone NOT NULL DEFAULT (now()),
+        updated_at timestamp with time zone NOT NULL DEFAULT (now()),
+        CONSTRAINT "PK_shop_bargain_user_help" PRIMARY KEY (tenant_id, id)
+    );
+    CREATE INDEX IF NOT EXISTS "IX_shop_bargain_user_help_tenant_id_bargain_user_id" ON shop_bargain_user_help (tenant_id, bargain_user_id);
+
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261212171000_AddMarketingActivities', '10.0.12');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212175500_AddMenuIcon') THEN
+    ALTER TABLE sys_menu ADD COLUMN IF NOT EXISTS icon character varying(64);
+
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261212175500_AddMenuIcon', '10.0.12');
+    END IF;
+END $EF$;
 COMMIT;
 

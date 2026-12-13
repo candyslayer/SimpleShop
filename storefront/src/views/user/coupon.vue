@@ -21,6 +21,9 @@
         </a-tab-pane>
 
         <a-tab-pane key="center" tab="领券中心">
+          <div style="margin-bottom: 12px; text-align: right;" v-if="centerList.length">
+            <a-button type="primary" danger size="small" @click="claimAll">一键领取全部</a-button>
+          </div>
           <div class="coupon-grid" v-if="centerList.length">
             <div v-for="c in centerList" :key="c.id" class="coupon-card">
               <div class="coupon-left">¥{{ c.money }}</div>
@@ -42,7 +45,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
-import { getMyCoupons, getCouponCenter, receiveCoupon } from '@/api/front'
+import { getMyCoupons, getCouponCenter, receiveCoupon, receiveCouponBatch } from '@/api/front'
 
 const route = useRoute()
 const mode = ref(route.path.includes('center') ? 'center' : 'mine')
@@ -63,6 +66,14 @@ async function loadData() {
 async function claim(id) {
   await receiveCoupon(id)
   message.success('领取成功')
+  loadData()
+}
+
+async function claimAll() {
+  const ids = centerList.value.map(c => c.id)
+  if (!ids.length) return
+  await receiveCouponBatch(ids)
+  message.success('已批量领取')
   loadData()
 }
 

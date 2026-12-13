@@ -151,7 +151,7 @@ function parsePics(pics) {
 }
 
 async function loadProducts() {
-  const res = await getProductList({ type: 1, page: 1, size: 200 }).catch(() => ({ items: [] }))
+  const res = await getProductList({ type: 1, page: 1, size: 100 }).catch(() => ({ items: [] }))
   const items = res?.items || []
   productOptions.value = items.map(p => ({ label: p.storeName, value: p.id }))
   productMap.value = new Map(items.map(p => [p.id, p.storeName]))

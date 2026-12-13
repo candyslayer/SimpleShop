@@ -1,5 +1,11 @@
 <template>
   <div class="page-container">
+    <a-carousel v-if="banners.length" autoplay style="margin-bottom: 14px; border-radius: 10px; overflow: hidden;">
+      <div v-for="(b, idx) in banners" :key="idx" @click="openArticle(b.id)">
+        <img :src="b.imageInput || '/assets/placeholder.svg'" style="width: 100%; height: 220px; object-fit: cover; cursor: pointer;" alt="" />
+      </div>
+    </a-carousel>
+
     <div class="card-box">
       <a-tabs v-model:activeKey="activeCat" @change="loadList">
         <a-tab-pane v-for="c in categories" :key="c.id" :tab="c.name" />
@@ -25,9 +31,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getArticleCategories, getArticleList, getArticleHot, getArticleInfo } from '@/api/front'
+import { getArticleCategories, getArticleList, getArticleHot, getArticleBanners, getArticleInfo } from '@/api/front'
 
 const categories = ref([])
+const banners = ref([])
 const activeCat = ref('')
 const list = ref([])
 const drawerOpen = ref(false)
@@ -48,7 +55,12 @@ async function openArticle(id) {
 }
 
 onMounted(async () => {
-  categories.value = (await getArticleCategories().catch(() => [])) || []
+  const [cats, bns] = await Promise.all([
+    getArticleCategories().catch(() => []),
+    getArticleBanners().catch(() => [])
+  ])
+  categories.value = cats || []
+  banners.value = Array.isArray(bns) ? bns : (bns?.items || [])
   if (categories.value.length) activeCat.value = categories.value[0].id
   await loadList()
 })

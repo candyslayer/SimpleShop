@@ -276,7 +276,7 @@ async function openSendModal(record) {
   sendCouponName.value = record.name
   sendUid.value = undefined
   if (!memberOptions.value.length) {
-    const res = await getMemberList({ page: 1, size: 200 }).catch(() => ({ items: [] }))
+    const res = await getMemberList({ page: 1, size: 100 }).catch(() => ({ items: [] }))
     memberOptions.value = (res?.items || []).map(u => ({ label: `${u.nickname || u.account} (${u.phone || '无手机'})`, value: u.id }))
   }
   sendOpen.value = true

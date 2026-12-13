@@ -1,6 +1,7 @@
 using Aether.Common.Exceptions;
 using Aether.Common.Tree;
 using Aether.Common.Validation;
+using Aether.Framework.Permissions;
 using Aether.Security.Interfaces;
 using Aether.System.DTOs;
 using Aether.System.Permissions;
@@ -57,7 +58,7 @@ public interface IMenuService
     Task DeleteMenuAsync(Guid id, CancellationToken ct);
 }
 
-public sealed class MenuService(IMenuRepository repository, ICurrentUser current) : IMenuService
+public sealed class MenuService(IMenuRepository repository, ICurrentUser current, IPermissionRegistry permissionRegistry) : IMenuService
 {
     public async Task<List<MenuDto>> MenusAsync(bool assignedOnly, CancellationToken ct)
     {
@@ -75,7 +76,7 @@ public sealed class MenuService(IMenuRepository repository, ICurrentUser current
         Validation.Text(r.Name, 100, "name");
         if (!Enum.IsDefined(r.Type) || r.Path?.Length > 256 || r.Component?.Length > 256)
             throw new AppException(400, "Invalid menu.");
-        if (r.PermissionCode is { Length: > 0 } && !PermissionCatalog.Codes.Contains(r.PermissionCode))
+        if (r.PermissionCode is { Length: > 0 } && !permissionRegistry.GetAllPermissions().Contains(r.PermissionCode))
             throw new AppException(400, "Unknown permission code.");
         return repository.SaveMenuAsync(current.Snapshot.TenantId, id, r, ct);
     }

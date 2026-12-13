@@ -4,7 +4,7 @@
       <a-row :gutter="16">
         <a-col :xs="12" :sm="6"><a-statistic title="可提现佣金" :value="summary?.commissionCount || 0" :precision="2" prefix="¥" /></a-col>
         <a-col :xs="12" :sm="6"><a-statistic title="昨日收益" :value="summary?.lastDayCount || 0" :precision="2" prefix="¥" /></a-col>
-        <a-col :xs="12" :sm="6"><a-statistic title="累计提现" :value="summary?.extractCount || 0" :precision="2" prefix="¥" /></a-col>
+        <a-col :xs="12" :sm="6"><a-statistic title="我的周排行" :value="myRankNumber > 0 ? `第 ${myRankNumber} 名` : '暂未上榜'" /></a-col>
         <a-col :xs="12" :sm="6" style="display: flex; align-items: center;">
           <a-space wrap>
             <a-button type="primary" danger @click="openCash">申请提现</a-button>
@@ -126,13 +126,14 @@ import { ref, reactive, onMounted } from 'vue'
 import { message } from 'ant-design-vue'
 import {
   getCommissionSummary, getSpreadPeople, getSpreadOrders,
-  getSpreadCommission, getBrokerageRank, getSpreadRank,
+  getSpreadCommission, getBrokerageRank, getBrokerageRankNumber, getSpreadRank,
   getExtractBank, applyExtractCash, transferBrokerage,
   getSpreadBanners, getQrCode
 } from '@/api/front'
 
 const tab = ref('people')
 const summary = ref(null)
+const myRankNumber = ref(0)
 const grade = ref(0)
 const peopleKeyword = ref('')
 const totalCount = reactive({ first: 0 })
@@ -206,7 +207,12 @@ async function openPoster() {
 }
 
 onMounted(async () => {
-  summary.value = await getCommissionSummary().catch(() => null)
+  const [s, rankNum] = await Promise.all([
+    getCommissionSummary().catch(() => null),
+    getBrokerageRankNumber('week').catch(() => 0)
+  ])
+  summary.value = s
+  myRankNumber.value = typeof rankNum === 'number' ? rankNum : (rankNum?.position || rankNum?.rank || 0)
   await loadTab()
 })
 </script>

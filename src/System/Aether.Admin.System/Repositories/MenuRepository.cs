@@ -38,7 +38,8 @@ public sealed class MenuRepository(SystemDb db, ITenantRepository tenants) : IMe
                 m.Visible,
                 m.Status,
                 m.Version,
-                []
+                [],
+                m.Icon
             )).ToList();
         }
 
@@ -101,7 +102,8 @@ public sealed class MenuRepository(SystemDb db, ITenantRepository tenants) : IMe
                 m.Visible,
                 m.Status,
                 m.Version,
-                []
+                [],
+                m.Icon
             ));
         }
         return result;
@@ -142,6 +144,7 @@ public sealed class MenuRepository(SystemDb db, ITenantRepository tenants) : IMe
                 Path = r.Path,
                 Component = r.Component,
                 PermissionCode = permCode,
+                Icon = r.Icon,
                 Sort = r.Sort,
                 Visible = r.Visible,
                 Status = r.Status,
@@ -163,6 +166,7 @@ public sealed class MenuRepository(SystemDb db, ITenantRepository tenants) : IMe
                     .SetProperty(m => m.Path, r.Path)
                     .SetProperty(m => m.Component, r.Component)
                     .SetProperty(m => m.PermissionCode, permCode)
+                    .SetProperty(m => m.Icon, r.Icon)
                     .SetProperty(m => m.Sort, r.Sort)
                     .SetProperty(m => m.Visible, r.Visible)
                     .SetProperty(m => m.Status, r.Status)
@@ -172,7 +176,7 @@ public sealed class MenuRepository(SystemDb db, ITenantRepository tenants) : IMe
         }
 
         await tenants.CommitTenantAsync(tenant, tx, ct);
-        return new MenuDto(menuId, r.Name, r.Type, r.ParentId, r.Path, r.Component, r.PermissionCode, r.Sort, r.Visible, r.Status, id is null ? 1 : r.Version + 1, []);
+        return new MenuDto(menuId, r.Name, r.Type, r.ParentId, r.Path, r.Component, r.PermissionCode, r.Sort, r.Visible, r.Status, id is null ? 1 : r.Version + 1, [], r.Icon);
     }
 
     public async Task DeleteMenuAsync(Guid tenant, Guid id, CancellationToken ct)

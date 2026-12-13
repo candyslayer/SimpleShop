@@ -9,15 +9,28 @@
     </div>
 
     <div class="card-box">
-      <h4>签到记录</h4>
-      <a-list :data-source="records">
-        <template #renderItem="{ item }">
-          <a-list-item>
-            <a-list-item-meta :title="item.title || '每日签到'" :description="item.createDay || item.createdAt" />
-            <span class="price-text">+{{ item.number || 0 }} 积分</span>
-          </a-list-item>
-        </template>
-      </a-list>
+      <a-tabs v-model:activeKey="tab">
+        <a-tab-pane key="list" tab="签到记录">
+          <a-list :data-source="records">
+            <template #renderItem="{ item }">
+              <a-list-item>
+                <a-list-item-meta :title="item.title || '每日签到'" :description="item.createDay || item.createdAt" />
+                <span class="price-text">+{{ item.number || 0 }} 积分</span>
+              </a-list-item>
+            </template>
+          </a-list>
+        </a-tab-pane>
+        <a-tab-pane key="month" tab="月度汇总">
+          <a-list :data-source="months">
+            <template #renderItem="{ item }">
+              <a-list-item>
+                <a-list-item-meta :title="item.month || item.title || '本月签到'" :description="item.mark || ''" />
+                <span>{{ item.count || item.number || 0 }}</span>
+              </a-list-item>
+            </template>
+          </a-list>
+        </a-tab-pane>
+      </a-tabs>
     </div>
   </div>
 </template>
@@ -25,18 +38,22 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { message } from 'ant-design-vue'
-import { getSignSummary, doSign, getSignList } from '@/api/front'
+import { getSignSummary, doSign, getSignList, getSignMonthList } from '@/api/front'
 
+const tab = ref('list')
 const summary = ref(null)
 const records = ref([])
+const months = ref([])
 
 async function loadData() {
-  const [s, r] = await Promise.all([
+  const [s, r, m] = await Promise.all([
     getSignSummary().catch(() => null),
-    getSignList({ page: 1, size: 20 }).catch(() => ({ items: [] }))
+    getSignList({ page: 1, size: 20 }).catch(() => ({ items: [] })),
+    getSignMonthList({ page: 1, size: 12 }).catch(() => ({ items: [] }))
   ])
   summary.value = s
   records.value = r?.items || r?.list || []
+  months.value = m?.items || m?.list || []
 }
 
 async function signNow() {

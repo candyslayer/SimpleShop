@@ -60,5 +60,12 @@ public sealed class MarketingEntityConfigurationContributor : IEntityConfigurati
     {
         b.ApplyConfiguration(new StoreCouponConfiguration());
         b.ApplyConfiguration(new StoreCouponUserConfiguration());
+        b.ApplyConfiguration(new StoreSeckillMangerConfiguration());
+        b.ApplyConfiguration(new StoreSeckillConfiguration());
+        b.ApplyConfiguration(new StoreCombinationConfiguration());
+        b.ApplyConfiguration(new StorePinkConfiguration());
+        b.ApplyConfiguration(new StoreBargainConfiguration());
+        b.ApplyConfiguration(new StoreBargainUserConfiguration());
+        b.ApplyConfiguration(new StoreBargainUserHelpConfiguration());
     }
 }

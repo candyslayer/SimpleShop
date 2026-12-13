@@ -71,6 +71,7 @@ public sealed class Menu : TenantEntity
     public string? Path { get; set; }
     public string? Component { get; set; }
     public string? PermissionCode { get; set; }
+    public string? Icon { get; set; }
     public int Sort { get; set; }
     public bool Visible { get; set; } = true;
     public bool Status { get; set; } = true;

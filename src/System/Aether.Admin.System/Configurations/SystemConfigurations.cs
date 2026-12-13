@@ -140,6 +140,7 @@ public sealed class MenuConfiguration : IEntityTypeConfiguration<Menu>
         b.Property(x => x.Path).HasColumnName("path").HasMaxLength(256);
         b.Property(x => x.Component).HasColumnName("component").HasMaxLength(256);
         b.Property(x => x.PermissionCode).HasColumnName("permission_code").HasMaxLength(128);
+        b.Property(x => x.Icon).HasColumnName("icon").HasMaxLength(64);
         b.Property(x => x.Sort).HasColumnName("sort");
         b.Property(x => x.Visible).HasColumnName("visible");
         b.Property(x => x.Status).HasColumnName("status");

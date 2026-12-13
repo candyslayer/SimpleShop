@@ -30,6 +30,9 @@ export const shopMenus = [
       { id: 'shop-member', name: '会员列表', type: 2, path: '/shop/member', component: 'shop/member/index', icon: 'UserOutlined', permissionCode: 'shop:member:query', visible: true, status: true },
       { id: 'shop-member-meta', name: '分组/标签/等级', type: 2, path: '/shop/member/meta', component: 'shop/member/group-tag', icon: 'IdcardOutlined', permissionCode: 'shop:member:query', visible: true, status: true },
       { id: 'shop-coupon', name: '优惠券管理', type: 2, path: '/shop/coupon', component: 'shop/coupon/index', icon: 'GiftOutlined', permissionCode: 'shop:coupon:query', visible: true, status: true },
+      { id: 'shop-seckill', name: '秒杀管理', type: 2, path: '/shop/seckill', component: 'shop/marketing/seckill', icon: 'ThunderboltOutlined', permissionCode: 'shop:coupon:query', visible: true, status: true },
+      { id: 'shop-combination', name: '拼团管理', type: 2, path: '/shop/combination', component: 'shop/marketing/combination', icon: 'TeamOutlined', permissionCode: 'shop:coupon:query', visible: true, status: true },
+      { id: 'shop-bargain', name: '砍价管理', type: 2, path: '/shop/bargain', component: 'shop/marketing/bargain', icon: 'TagsOutlined', permissionCode: 'shop:coupon:query', visible: true, status: true },
       { id: 'shop-finance', name: '财务与资金', type: 2, path: '/shop/finance', component: 'shop/finance/index', icon: 'AccountBookOutlined', permissionCode: 'shop:finance:query', visible: true, status: true },
       { id: 'shop-retail', name: '分销管理', type: 2, path: '/shop/retail', component: 'shop/retail/index', icon: 'ShareAltOutlined', permissionCode: 'shop:retail:manage', visible: true, status: true }
     ]

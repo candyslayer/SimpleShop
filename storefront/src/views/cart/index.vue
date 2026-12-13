@@ -3,7 +3,10 @@
     <div class="card-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
         <h3 style="margin: 0;">购物车 ({{ list.length }})</h3>
-        <a-button v-if="selectedIds.length" danger size="small" @click="removeSelected">删除选中</a-button>
+        <a-space v-if="selectedIds.length">
+          <a-button size="small" @click="collectSelected">移入收藏</a-button>
+          <a-button danger size="small" @click="removeSelected">删除选中</a-button>
+        </a-space>
       </div>
 
       <template v-if="list.length">
@@ -37,7 +40,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
-import { getCartList, updateCartNum, deleteCart } from '@/api/front'
+import { getCartList, updateCartNum, deleteCart, addCollectBatch } from '@/api/front'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
@@ -77,6 +80,13 @@ async function removeSelected() {
   message.success('已删除')
   await userStore.refreshCartCount()
   await loadData()
+}
+
+async function collectSelected() {
+  const productIds = list.value.filter(i => selectedIds.value.includes(i.id)).map(i => i.productId)
+  if (!productIds.length) return
+  await addCollectBatch({ id: productIds, category: 'product' })
+  message.success('已移入收藏')
 }
 
 function goCheckout() {

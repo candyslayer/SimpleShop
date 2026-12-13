@@ -10,8 +10,8 @@ public sealed record DepartmentRequest(string Name, Guid OrganizationId, Guid? P
 public sealed record DepartmentDto(Guid Id, string Name, Guid OrganizationId, Guid? ParentId, string TreePath, Guid? LeaderId, int Sort, bool Status, long Version, List<DepartmentDto> Children);
 public sealed record CatalogRequest(string Name, string Code, int Sort = 0, bool Status = true, long Version = 1);
 public sealed record CatalogDto(Guid Id, string Name, string Code, int Sort, bool Status, long Version);
-public sealed record MenuRequest(string Name, MenuType Type, Guid? ParentId = null, string? Path = null, string? Component = null, string? PermissionCode = null, int Sort = 0, bool Visible = true, bool Status = true, long Version = 1);
-public sealed record MenuDto(Guid Id, string Name, MenuType Type, Guid? ParentId, string? Path, string? Component, string? PermissionCode, int Sort, bool Visible, bool Status, long Version, List<MenuDto> Children);
+public sealed record MenuRequest(string Name, MenuType Type, Guid? ParentId = null, string? Path = null, string? Component = null, string? PermissionCode = null, int Sort = 0, bool Visible = true, bool Status = true, long Version = 1, string? Icon = null);
+public sealed record MenuDto(Guid Id, string Name, MenuType Type, Guid? ParentId, string? Path, string? Component, string? PermissionCode, int Sort, bool Visible, bool Status, long Version, List<MenuDto> Children, string? Icon = null);
 public sealed record GrantRequest(Guid[] MenuIds, DataScopeType ScopeType, Guid[] DepartmentIds);
 public sealed record GrantDto(Guid[] MenuIds, DataScopeType ScopeType, Guid[] DepartmentIds);
 public sealed record AuditDto(long Id, Guid? UserId, string Method, string Endpoint, string Parameters, string Ip, string TraceId, int Result, long DurationMs, DateTimeOffset CreatedAt, string? ExecutionLogs = null);

@@ -31,7 +31,7 @@ namespace Aether.Host.Persistence.Compiled
                 "Aether.System.Entities.Menu",
                 typeof(Menu),
                 baseEntityType,
-                propertyCount: 14,
+                propertyCount: 15,
                 foreignKeyCount: 2,
                 unnamedIndexCount: 1,
                 keyCount: 2);
@@ -193,39 +193,40 @@ namespace Aether.Host.Persistence.Compiled
         createdAt.AddAnnotation("Relational:ColumnName", "created_at");
         createdAt.AddAnnotation("Relational:DefaultValueSql", "now()");
 
-        var name = runtimeEntityType.AddProperty(
-            "Name",
+        var icon = runtimeEntityType.AddProperty(
+            "Icon",
             typeof(string),
-            propertyInfo: typeof(Menu).GetProperty("Name", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-            fieldInfo: typeof(Menu).GetField("<Name>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-            maxLength: 100);
-        name.SetGetter(
-            string (Menu instance) => MenuUnsafeAccessors.Name(instance),
-            bool (Menu instance) => MenuUnsafeAccessors.Name(instance) == null);
-        name.SetSetter(
+            propertyInfo: typeof(Menu).GetProperty("Icon", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+            fieldInfo: typeof(Menu).GetField("<Icon>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+            nullable: true,
+            maxLength: 64);
+        icon.SetGetter(
+            string (Menu instance) => MenuUnsafeAccessors.Icon(instance),
+            bool (Menu instance) => MenuUnsafeAccessors.Icon(instance) == null);
+        icon.SetSetter(
             Menu (Menu instance, string value) =>
             {
-                MenuUnsafeAccessors.Name(instance) = value;
+                MenuUnsafeAccessors.Icon(instance) = value;
                 return instance;
             });
-        name.SetMaterializationSetter(
+        icon.SetMaterializationSetter(
             Menu (Menu instance, string value) =>
             {
-                MenuUnsafeAccessors.Name(instance) = value;
+                MenuUnsafeAccessors.Icon(instance) = value;
                 return instance;
             });
-        name.SetAccessors(
-            string (IInternalEntry entry) => MenuUnsafeAccessors.Name(((Menu)(entry.Entity))),
-            string (IInternalEntry entry) => MenuUnsafeAccessors.Name(((Menu)(entry.Entity))),
-            string (IInternalEntry entry) => entry.ReadOriginalValue<string>(name, 3),
-            string (IInternalEntry entry) => entry.GetCurrentValue<string>(name));
-        name.SetPropertyIndexes(
+        icon.SetAccessors(
+            string (IInternalEntry entry) => MenuUnsafeAccessors.Icon(((Menu)(entry.Entity))),
+            string (IInternalEntry entry) => MenuUnsafeAccessors.Icon(((Menu)(entry.Entity))),
+            string (IInternalEntry entry) => entry.ReadOriginalValue<string>(icon, 3),
+            string (IInternalEntry entry) => entry.GetCurrentValue<string>(icon));
+        icon.SetPropertyIndexes(
             index: 3,
             originalValueIndex: 3,
             shadowIndex: -1,
             relationshipIndex: -1,
             storeGenerationIndex: -1);
-        name.TypeMapping = NpgsqlStringTypeMapping.Default.Clone(
+        icon.TypeMapping = NpgsqlStringTypeMapping.Default.Clone(
             comparer: new ValueComparer<string>(
                 bool (string v1, string v2) => v1 == v2,
                 int (string v) => ((object)v).GetHashCode(),
@@ -239,99 +240,45 @@ namespace Aether.Host.Persistence.Compiled
                 int (string v) => ((object)v).GetHashCode(),
                 string (string v) => v),
             mappingInfo: new RelationalTypeMappingInfo(
-                storeTypeName: "character varying(100)",
-                size: 100));
-        name.TypeMapping = ((NpgsqlStringTypeMapping)name.TypeMapping).Clone(npgsqlDbType: NpgsqlTypes.NpgsqlDbType.Varchar);
-    name.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
-    name.AddAnnotation("Relational:ColumnName", "name");
+                storeTypeName: "character varying(64)",
+                size: 64));
+        icon.TypeMapping = ((NpgsqlStringTypeMapping)icon.TypeMapping).Clone(npgsqlDbType: NpgsqlTypes.NpgsqlDbType.Varchar);
+    icon.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+    icon.AddAnnotation("Relational:ColumnName", "icon");
 
-    var parentId = runtimeEntityType.AddProperty(
-        "ParentId",
-        typeof(Guid?),
-        propertyInfo: typeof(Menu).GetProperty("ParentId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-        fieldInfo: typeof(Menu).GetField("<ParentId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-        nullable: true);
-    parentId.SetGetter(
-        Guid? (Menu instance) => MenuUnsafeAccessors.ParentId(instance),
-        bool (Menu instance) => !(MenuUnsafeAccessors.ParentId(instance).HasValue));
-    parentId.SetSetter(
-        Menu (Menu instance, Guid? value) =>
+    var name = runtimeEntityType.AddProperty(
+        "Name",
+        typeof(string),
+        propertyInfo: typeof(Menu).GetProperty("Name", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+        fieldInfo: typeof(Menu).GetField("<Name>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+        maxLength: 100);
+    name.SetGetter(
+        string (Menu instance) => MenuUnsafeAccessors.Name(instance),
+        bool (Menu instance) => MenuUnsafeAccessors.Name(instance) == null);
+    name.SetSetter(
+        Menu (Menu instance, string value) =>
         {
-            MenuUnsafeAccessors.ParentId(instance) = value;
+            MenuUnsafeAccessors.Name(instance) = value;
             return instance;
         });
-    parentId.SetMaterializationSetter(
-        Menu (Menu instance, Guid? value) =>
+    name.SetMaterializationSetter(
+        Menu (Menu instance, string value) =>
         {
-            MenuUnsafeAccessors.ParentId(instance) = value;
+            MenuUnsafeAccessors.Name(instance) = value;
             return instance;
         });
-    parentId.SetAccessors(
-        Guid? (IInternalEntry entry) => (entry.FlaggedAsStoreGenerated(4) ? entry.ReadStoreGeneratedValue<Guid?>(1) : (entry.FlaggedAsTemporary(4) && !(MenuUnsafeAccessors.ParentId(((Menu)(entry.Entity))).HasValue) ? entry.ReadTemporaryValue<Guid?>(1) : MenuUnsafeAccessors.ParentId(((Menu)(entry.Entity))))),
-        Guid? (IInternalEntry entry) => MenuUnsafeAccessors.ParentId(((Menu)(entry.Entity))),
-        Guid? (IInternalEntry entry) => entry.ReadOriginalValue<Guid?>(parentId, 4),
-        Guid? (IInternalEntry entry) => ((InternalEntityEntry)entry).ReadRelationshipSnapshotValue<Guid?>(parentId, 1));
-    parentId.SetPropertyIndexes(
+    name.SetAccessors(
+        string (IInternalEntry entry) => MenuUnsafeAccessors.Name(((Menu)(entry.Entity))),
+        string (IInternalEntry entry) => MenuUnsafeAccessors.Name(((Menu)(entry.Entity))),
+        string (IInternalEntry entry) => entry.ReadOriginalValue<string>(name, 4),
+        string (IInternalEntry entry) => entry.GetCurrentValue<string>(name));
+    name.SetPropertyIndexes(
         index: 4,
         originalValueIndex: 4,
         shadowIndex: -1,
-        relationshipIndex: 1,
-        storeGenerationIndex: 1);
-    parentId.TypeMapping = GuidTypeMapping.Default.Clone(
-        comparer: new ValueComparer<Guid>(
-            bool (Guid v1, Guid v2) => v1 == v2,
-            int (Guid v) => ((object)v).GetHashCode(),
-            Guid (Guid v) => v),
-        keyComparer: new ValueComparer<Guid>(
-            bool (Guid v1, Guid v2) => v1 == v2,
-            int (Guid v) => ((object)v).GetHashCode(),
-            Guid (Guid v) => v),
-        providerValueComparer: new ValueComparer<Guid>(
-            bool (Guid v1, Guid v2) => v1 == v2,
-            int (Guid v) => ((object)v).GetHashCode(),
-            Guid (Guid v) => v),
-        mappingInfo: new RelationalTypeMappingInfo(
-            storeTypeName: "uuid"));
-    parentId.SetCurrentValueComparer(new EntryCurrentValueComparer<Guid?>(parentId));
-    parentId.SetComparer(new NullableValueComparer<Guid>(parentId.TypeMapping.Comparer));
-    parentId.SetKeyComparer(new NullableValueComparer<Guid>(parentId.TypeMapping.KeyComparer));
-    parentId.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
-    parentId.AddAnnotation("Relational:ColumnName", "parent_id");
-
-    var path = runtimeEntityType.AddProperty(
-        "Path",
-        typeof(string),
-        propertyInfo: typeof(Menu).GetProperty("Path", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-        fieldInfo: typeof(Menu).GetField("<Path>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-        nullable: true,
-        maxLength: 256);
-    path.SetGetter(
-        string (Menu instance) => MenuUnsafeAccessors.Path(instance),
-        bool (Menu instance) => MenuUnsafeAccessors.Path(instance) == null);
-    path.SetSetter(
-        Menu (Menu instance, string value) =>
-        {
-            MenuUnsafeAccessors.Path(instance) = value;
-            return instance;
-        });
-    path.SetMaterializationSetter(
-        Menu (Menu instance, string value) =>
-        {
-            MenuUnsafeAccessors.Path(instance) = value;
-            return instance;
-        });
-    path.SetAccessors(
-        string (IInternalEntry entry) => MenuUnsafeAccessors.Path(((Menu)(entry.Entity))),
-        string (IInternalEntry entry) => MenuUnsafeAccessors.Path(((Menu)(entry.Entity))),
-        string (IInternalEntry entry) => entry.ReadOriginalValue<string>(path, 5),
-        string (IInternalEntry entry) => entry.GetCurrentValue<string>(path));
-    path.SetPropertyIndexes(
-        index: 5,
-        originalValueIndex: 5,
-        shadowIndex: -1,
         relationshipIndex: -1,
         storeGenerationIndex: -1);
-    path.TypeMapping = NpgsqlStringTypeMapping.Default.Clone(
+    name.TypeMapping = NpgsqlStringTypeMapping.Default.Clone(
         comparer: new ValueComparer<string>(
             bool (string v1, string v2) => v1 == v2,
             int (string v) => ((object)v).GetHashCode(),
@@ -345,9 +292,115 @@ namespace Aether.Host.Persistence.Compiled
             int (string v) => ((object)v).GetHashCode(),
             string (string v) => v),
         mappingInfo: new RelationalTypeMappingInfo(
-            storeTypeName: "character varying(256)",
-            size: 256));
-    path.TypeMapping = ((NpgsqlStringTypeMapping)path.TypeMapping).Clone(npgsqlDbType: NpgsqlTypes.NpgsqlDbType.Varchar);
+            storeTypeName: "character varying(100)",
+            size: 100));
+    name.TypeMapping = ((NpgsqlStringTypeMapping)name.TypeMapping).Clone(npgsqlDbType: NpgsqlTypes.NpgsqlDbType.Varchar);
+name.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+name.AddAnnotation("Relational:ColumnName", "name");
+
+var parentId = runtimeEntityType.AddProperty(
+    "ParentId",
+    typeof(Guid?),
+    propertyInfo: typeof(Menu).GetProperty("ParentId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+    fieldInfo: typeof(Menu).GetField("<ParentId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+    nullable: true);
+parentId.SetGetter(
+    Guid? (Menu instance) => MenuUnsafeAccessors.ParentId(instance),
+    bool (Menu instance) => !(MenuUnsafeAccessors.ParentId(instance).HasValue));
+parentId.SetSetter(
+    Menu (Menu instance, Guid? value) =>
+    {
+        MenuUnsafeAccessors.ParentId(instance) = value;
+        return instance;
+    });
+parentId.SetMaterializationSetter(
+    Menu (Menu instance, Guid? value) =>
+    {
+        MenuUnsafeAccessors.ParentId(instance) = value;
+        return instance;
+    });
+parentId.SetAccessors(
+    Guid? (IInternalEntry entry) => (entry.FlaggedAsStoreGenerated(5) ? entry.ReadStoreGeneratedValue<Guid?>(1) : (entry.FlaggedAsTemporary(5) && !(MenuUnsafeAccessors.ParentId(((Menu)(entry.Entity))).HasValue) ? entry.ReadTemporaryValue<Guid?>(1) : MenuUnsafeAccessors.ParentId(((Menu)(entry.Entity))))),
+    Guid? (IInternalEntry entry) => MenuUnsafeAccessors.ParentId(((Menu)(entry.Entity))),
+    Guid? (IInternalEntry entry) => entry.ReadOriginalValue<Guid?>(parentId, 5),
+    Guid? (IInternalEntry entry) => ((InternalEntityEntry)entry).ReadRelationshipSnapshotValue<Guid?>(parentId, 1));
+parentId.SetPropertyIndexes(
+    index: 5,
+    originalValueIndex: 5,
+    shadowIndex: -1,
+    relationshipIndex: 1,
+    storeGenerationIndex: 1);
+parentId.TypeMapping = GuidTypeMapping.Default.Clone(
+    comparer: new ValueComparer<Guid>(
+        bool (Guid v1, Guid v2) => v1 == v2,
+        int (Guid v) => ((object)v).GetHashCode(),
+        Guid (Guid v) => v),
+    keyComparer: new ValueComparer<Guid>(
+        bool (Guid v1, Guid v2) => v1 == v2,
+        int (Guid v) => ((object)v).GetHashCode(),
+        Guid (Guid v) => v),
+    providerValueComparer: new ValueComparer<Guid>(
+        bool (Guid v1, Guid v2) => v1 == v2,
+        int (Guid v) => ((object)v).GetHashCode(),
+        Guid (Guid v) => v),
+    mappingInfo: new RelationalTypeMappingInfo(
+        storeTypeName: "uuid"));
+parentId.SetCurrentValueComparer(new EntryCurrentValueComparer<Guid?>(parentId));
+parentId.SetComparer(new NullableValueComparer<Guid>(parentId.TypeMapping.Comparer));
+parentId.SetKeyComparer(new NullableValueComparer<Guid>(parentId.TypeMapping.KeyComparer));
+parentId.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+parentId.AddAnnotation("Relational:ColumnName", "parent_id");
+
+var path = runtimeEntityType.AddProperty(
+    "Path",
+    typeof(string),
+    propertyInfo: typeof(Menu).GetProperty("Path", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+    fieldInfo: typeof(Menu).GetField("<Path>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+    nullable: true,
+    maxLength: 256);
+path.SetGetter(
+    string (Menu instance) => MenuUnsafeAccessors.Path(instance),
+    bool (Menu instance) => MenuUnsafeAccessors.Path(instance) == null);
+path.SetSetter(
+    Menu (Menu instance, string value) =>
+    {
+        MenuUnsafeAccessors.Path(instance) = value;
+        return instance;
+    });
+path.SetMaterializationSetter(
+    Menu (Menu instance, string value) =>
+    {
+        MenuUnsafeAccessors.Path(instance) = value;
+        return instance;
+    });
+path.SetAccessors(
+    string (IInternalEntry entry) => MenuUnsafeAccessors.Path(((Menu)(entry.Entity))),
+    string (IInternalEntry entry) => MenuUnsafeAccessors.Path(((Menu)(entry.Entity))),
+    string (IInternalEntry entry) => entry.ReadOriginalValue<string>(path, 6),
+    string (IInternalEntry entry) => entry.GetCurrentValue<string>(path));
+path.SetPropertyIndexes(
+    index: 6,
+    originalValueIndex: 6,
+    shadowIndex: -1,
+    relationshipIndex: -1,
+    storeGenerationIndex: -1);
+path.TypeMapping = NpgsqlStringTypeMapping.Default.Clone(
+    comparer: new ValueComparer<string>(
+        bool (string v1, string v2) => v1 == v2,
+        int (string v) => ((object)v).GetHashCode(),
+        string (string v) => v),
+    keyComparer: new ValueComparer<string>(
+        bool (string v1, string v2) => v1 == v2,
+        int (string v) => ((object)v).GetHashCode(),
+        string (string v) => v),
+    providerValueComparer: new ValueComparer<string>(
+        bool (string v1, string v2) => v1 == v2,
+        int (string v) => ((object)v).GetHashCode(),
+        string (string v) => v),
+    mappingInfo: new RelationalTypeMappingInfo(
+        storeTypeName: "character varying(256)",
+        size: 256));
+path.TypeMapping = ((NpgsqlStringTypeMapping)path.TypeMapping).Clone(npgsqlDbType: NpgsqlTypes.NpgsqlDbType.Varchar);
 path.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 path.AddAnnotation("Relational:ColumnName", "path");
 
@@ -376,11 +429,11 @@ permissionCode.SetMaterializationSetter(
 permissionCode.SetAccessors(
     string (IInternalEntry entry) => MenuUnsafeAccessors.PermissionCode(((Menu)(entry.Entity))),
     string (IInternalEntry entry) => MenuUnsafeAccessors.PermissionCode(((Menu)(entry.Entity))),
-    string (IInternalEntry entry) => entry.ReadOriginalValue<string>(permissionCode, 6),
+    string (IInternalEntry entry) => entry.ReadOriginalValue<string>(permissionCode, 7),
     string (IInternalEntry entry) => entry.GetCurrentValue<string>(permissionCode));
 permissionCode.SetPropertyIndexes(
-    index: 6,
-    originalValueIndex: 6,
+    index: 7,
+    originalValueIndex: 7,
     shadowIndex: -1,
     relationshipIndex: -1,
     storeGenerationIndex: -1);
@@ -428,11 +481,11 @@ sort.SetMaterializationSetter(
 sort.SetAccessors(
     int (IInternalEntry entry) => MenuUnsafeAccessors.Sort(((Menu)(entry.Entity))),
     int (IInternalEntry entry) => MenuUnsafeAccessors.Sort(((Menu)(entry.Entity))),
-    int (IInternalEntry entry) => entry.ReadOriginalValue<int>(sort, 7),
+    int (IInternalEntry entry) => entry.ReadOriginalValue<int>(sort, 8),
     int (IInternalEntry entry) => entry.GetCurrentValue<int>(sort));
 sort.SetPropertyIndexes(
-    index: 7,
-    originalValueIndex: 7,
+    index: 8,
+    originalValueIndex: 8,
     shadowIndex: -1,
     relationshipIndex: -1,
     storeGenerationIndex: -1);
@@ -478,11 +531,11 @@ status.SetMaterializationSetter(
 status.SetAccessors(
     bool (IInternalEntry entry) => MenuUnsafeAccessors.Status(((Menu)(entry.Entity))),
     bool (IInternalEntry entry) => MenuUnsafeAccessors.Status(((Menu)(entry.Entity))),
-    bool (IInternalEntry entry) => entry.ReadOriginalValue<bool>(status, 8),
+    bool (IInternalEntry entry) => entry.ReadOriginalValue<bool>(status, 9),
     bool (IInternalEntry entry) => entry.GetCurrentValue<bool>(status));
 status.SetPropertyIndexes(
-    index: 8,
-    originalValueIndex: 8,
+    index: 9,
+    originalValueIndex: 9,
     shadowIndex: -1,
     relationshipIndex: -1,
     storeGenerationIndex: -1);
@@ -525,13 +578,13 @@ tenantId.SetMaterializationSetter(
         return instance;
     });
 tenantId.SetAccessors(
-    Guid (IInternalEntry entry) => (entry.FlaggedAsStoreGenerated(9) ? entry.ReadStoreGeneratedValue<Guid>(2) : (entry.FlaggedAsTemporary(9) && TenantEntityUnsafeAccessors.TenantId(((Menu)(entry.Entity))) == new Guid("00000000-0000-0000-0000-000000000000") ? entry.ReadTemporaryValue<Guid>(2) : TenantEntityUnsafeAccessors.TenantId(((Menu)(entry.Entity))))),
+    Guid (IInternalEntry entry) => (entry.FlaggedAsStoreGenerated(10) ? entry.ReadStoreGeneratedValue<Guid>(2) : (entry.FlaggedAsTemporary(10) && TenantEntityUnsafeAccessors.TenantId(((Menu)(entry.Entity))) == new Guid("00000000-0000-0000-0000-000000000000") ? entry.ReadTemporaryValue<Guid>(2) : TenantEntityUnsafeAccessors.TenantId(((Menu)(entry.Entity))))),
     Guid (IInternalEntry entry) => TenantEntityUnsafeAccessors.TenantId(((Menu)(entry.Entity))),
-    Guid (IInternalEntry entry) => entry.ReadOriginalValue<Guid>(tenantId, 9),
+    Guid (IInternalEntry entry) => entry.ReadOriginalValue<Guid>(tenantId, 10),
     Guid (IInternalEntry entry) => ((InternalEntityEntry)entry).ReadRelationshipSnapshotValue<Guid>(tenantId, 2));
 tenantId.SetPropertyIndexes(
-    index: 9,
-    originalValueIndex: 9,
+    index: 10,
+    originalValueIndex: 10,
     shadowIndex: -1,
     relationshipIndex: 2,
     storeGenerationIndex: 2);
@@ -577,11 +630,11 @@ type.SetMaterializationSetter(
 type.SetAccessors(
     MenuType (IInternalEntry entry) => MenuUnsafeAccessors.Type(((Menu)(entry.Entity))),
     MenuType (IInternalEntry entry) => MenuUnsafeAccessors.Type(((Menu)(entry.Entity))),
-    MenuType (IInternalEntry entry) => entry.ReadOriginalValue<MenuType>(type, 10),
+    MenuType (IInternalEntry entry) => entry.ReadOriginalValue<MenuType>(type, 11),
     MenuType (IInternalEntry entry) => entry.GetCurrentValue<MenuType>(type));
 type.SetPropertyIndexes(
-    index: 10,
-    originalValueIndex: 10,
+    index: 11,
+    originalValueIndex: 11,
     shadowIndex: -1,
     relationshipIndex: -1,
     storeGenerationIndex: -1);
@@ -635,13 +688,13 @@ updatedAt.SetMaterializationSetter(
         return instance;
     });
 updatedAt.SetAccessors(
-    DateTimeOffset (IInternalEntry entry) => (entry.FlaggedAsStoreGenerated(11) ? entry.ReadStoreGeneratedValue<DateTimeOffset>(3) : (entry.FlaggedAsTemporary(11) && TenantEntityUnsafeAccessors.UpdatedAt(((Menu)(entry.Entity))).EqualsExact(default(DateTimeOffset)) ? entry.ReadTemporaryValue<DateTimeOffset>(3) : TenantEntityUnsafeAccessors.UpdatedAt(((Menu)(entry.Entity))))),
+    DateTimeOffset (IInternalEntry entry) => (entry.FlaggedAsStoreGenerated(12) ? entry.ReadStoreGeneratedValue<DateTimeOffset>(3) : (entry.FlaggedAsTemporary(12) && TenantEntityUnsafeAccessors.UpdatedAt(((Menu)(entry.Entity))).EqualsExact(default(DateTimeOffset)) ? entry.ReadTemporaryValue<DateTimeOffset>(3) : TenantEntityUnsafeAccessors.UpdatedAt(((Menu)(entry.Entity))))),
     DateTimeOffset (IInternalEntry entry) => TenantEntityUnsafeAccessors.UpdatedAt(((Menu)(entry.Entity))),
-    DateTimeOffset (IInternalEntry entry) => entry.ReadOriginalValue<DateTimeOffset>(updatedAt, 11),
+    DateTimeOffset (IInternalEntry entry) => entry.ReadOriginalValue<DateTimeOffset>(updatedAt, 12),
     DateTimeOffset (IInternalEntry entry) => entry.GetCurrentValue<DateTimeOffset>(updatedAt));
 updatedAt.SetPropertyIndexes(
-    index: 11,
-    originalValueIndex: 11,
+    index: 12,
+    originalValueIndex: 12,
     shadowIndex: -1,
     relationshipIndex: -1,
     storeGenerationIndex: 3);
@@ -688,13 +741,13 @@ version.SetMaterializationSetter(
         return instance;
     });
 version.SetAccessors(
-    long (IInternalEntry entry) => (entry.FlaggedAsStoreGenerated(12) ? entry.ReadStoreGeneratedValue<long>(4) : (entry.FlaggedAsTemporary(12) && TenantEntityUnsafeAccessors.Version(((Menu)(entry.Entity))) == 0L ? entry.ReadTemporaryValue<long>(4) : TenantEntityUnsafeAccessors.Version(((Menu)(entry.Entity))))),
+    long (IInternalEntry entry) => (entry.FlaggedAsStoreGenerated(13) ? entry.ReadStoreGeneratedValue<long>(4) : (entry.FlaggedAsTemporary(13) && TenantEntityUnsafeAccessors.Version(((Menu)(entry.Entity))) == 0L ? entry.ReadTemporaryValue<long>(4) : TenantEntityUnsafeAccessors.Version(((Menu)(entry.Entity))))),
     long (IInternalEntry entry) => TenantEntityUnsafeAccessors.Version(((Menu)(entry.Entity))),
-    long (IInternalEntry entry) => entry.ReadOriginalValue<long>(version, 12),
+    long (IInternalEntry entry) => entry.ReadOriginalValue<long>(version, 13),
     long (IInternalEntry entry) => entry.GetCurrentValue<long>(version));
 version.SetPropertyIndexes(
-    index: 12,
-    originalValueIndex: 12,
+    index: 13,
+    originalValueIndex: 13,
     shadowIndex: -1,
     relationshipIndex: -1,
     storeGenerationIndex: 4);
@@ -739,11 +792,11 @@ visible.SetMaterializationSetter(
 visible.SetAccessors(
     bool (IInternalEntry entry) => MenuUnsafeAccessors.Visible(((Menu)(entry.Entity))),
     bool (IInternalEntry entry) => MenuUnsafeAccessors.Visible(((Menu)(entry.Entity))),
-    bool (IInternalEntry entry) => entry.ReadOriginalValue<bool>(visible, 13),
+    bool (IInternalEntry entry) => entry.ReadOriginalValue<bool>(visible, 14),
     bool (IInternalEntry entry) => entry.GetCurrentValue<bool>(visible));
 visible.SetPropertyIndexes(
-    index: 13,
-    originalValueIndex: 13,
+    index: 14,
+    originalValueIndex: 14,
     shadowIndex: -1,
     relationshipIndex: -1,
     storeGenerationIndex: -1);
@@ -802,6 +855,7 @@ public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)
     var id = runtimeEntityType.FindProperty("Id");
     var component = runtimeEntityType.FindProperty("Component");
     var createdAt = runtimeEntityType.FindProperty("CreatedAt");
+    var icon = runtimeEntityType.FindProperty("Icon");
     var name = runtimeEntityType.FindProperty("Name");
     var parentId = runtimeEntityType.FindProperty("ParentId");
     var path = runtimeEntityType.FindProperty("Path");
@@ -823,7 +877,7 @@ public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)
         ISnapshot (IInternalEntry source) =>
         {
             var structuralType5 = ((Menu)(source.Entity));
-            return ((ISnapshot)(new Snapshot<Guid, string, DateTimeOffset, string, Guid?, string, string, int, bool, Guid, MenuType, DateTimeOffset, long, bool>(((ValueComparer<Guid>)(((IProperty)id).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(id)), (source.GetCurrentValue<string>(component) == null ? null : ((ValueComparer<string>)(((IProperty)component).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(component))), ((ValueComparer<DateTimeOffset>)(((IProperty)createdAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(createdAt)), (source.GetCurrentValue<string>(name) == null ? null : ((ValueComparer<string>)(((IProperty)name).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(name))), (source.GetCurrentValue<Guid?>(parentId) == null ? null : ((ValueComparer<Guid?>)(((IProperty)parentId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid?>(parentId))), (source.GetCurrentValue<string>(path) == null ? null : ((ValueComparer<string>)(((IProperty)path).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(path))), (source.GetCurrentValue<string>(permissionCode) == null ? null : ((ValueComparer<string>)(((IProperty)permissionCode).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(permissionCode))), ((ValueComparer<int>)(((IProperty)sort).GetValueComparer())).Snapshot(source.GetCurrentValue<int>(sort)), ((ValueComparer<bool>)(((IProperty)status).GetValueComparer())).Snapshot(source.GetCurrentValue<bool>(status)), ((ValueComparer<Guid>)(((IProperty)tenantId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)), ((ValueComparer<MenuType>)(((IProperty)type).GetValueComparer())).Snapshot(source.GetCurrentValue<MenuType>(type)), ((ValueComparer<DateTimeOffset>)(((IProperty)updatedAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(updatedAt)), ((ValueComparer<long>)(((IProperty)version).GetValueComparer())).Snapshot(source.GetCurrentValue<long>(version)), ((ValueComparer<bool>)(((IProperty)visible).GetValueComparer())).Snapshot(source.GetCurrentValue<bool>(visible)))));
+            return ((ISnapshot)(new Snapshot<Guid, string, DateTimeOffset, string, string, Guid?, string, string, int, bool, Guid, MenuType, DateTimeOffset, long, bool>(((ValueComparer<Guid>)(((IProperty)id).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(id)), (source.GetCurrentValue<string>(component) == null ? null : ((ValueComparer<string>)(((IProperty)component).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(component))), ((ValueComparer<DateTimeOffset>)(((IProperty)createdAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(createdAt)), (source.GetCurrentValue<string>(icon) == null ? null : ((ValueComparer<string>)(((IProperty)icon).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(icon))), (source.GetCurrentValue<string>(name) == null ? null : ((ValueComparer<string>)(((IProperty)name).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(name))), (source.GetCurrentValue<Guid?>(parentId) == null ? null : ((ValueComparer<Guid?>)(((IProperty)parentId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid?>(parentId))), (source.GetCurrentValue<string>(path) == null ? null : ((ValueComparer<string>)(((IProperty)path).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(path))), (source.GetCurrentValue<string>(permissionCode) == null ? null : ((ValueComparer<string>)(((IProperty)permissionCode).GetValueComparer())).Snapshot(source.GetCurrentValue<string>(permissionCode))), ((ValueComparer<int>)(((IProperty)sort).GetValueComparer())).Snapshot(source.GetCurrentValue<int>(sort)), ((ValueComparer<bool>)(((IProperty)status).GetValueComparer())).Snapshot(source.GetCurrentValue<bool>(status)), ((ValueComparer<Guid>)(((IProperty)tenantId).GetValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)), ((ValueComparer<MenuType>)(((IProperty)type).GetValueComparer())).Snapshot(source.GetCurrentValue<MenuType>(type)), ((ValueComparer<DateTimeOffset>)(((IProperty)updatedAt).GetValueComparer())).Snapshot(source.GetCurrentValue<DateTimeOffset>(updatedAt)), ((ValueComparer<long>)(((IProperty)version).GetValueComparer())).Snapshot(source.GetCurrentValue<long>(version)), ((ValueComparer<bool>)(((IProperty)visible).GetValueComparer())).Snapshot(source.GetCurrentValue<bool>(visible)))));
         });
     runtimeEntityType.SetStoreGeneratedValuesFactory(
         ISnapshot () => ((ISnapshot)(new Snapshot<DateTimeOffset, Guid?, Guid, DateTimeOffset, long>(((ValueComparer<DateTimeOffset>)(((IProperty)createdAt).GetValueComparer())).Snapshot(default(DateTimeOffset)), (default(Guid? ) == null ? null : ((ValueComparer<Guid?>)(((IProperty)parentId).GetValueComparer())).Snapshot(default(Guid? ))), ((ValueComparer<Guid>)(((IProperty)tenantId).GetValueComparer())).Snapshot(default(Guid)), ((ValueComparer<DateTimeOffset>)(((IProperty)updatedAt).GetValueComparer())).Snapshot(default(DateTimeOffset)), ((ValueComparer<long>)(((IProperty)version).GetValueComparer())).Snapshot(default(long))))));
@@ -840,11 +894,11 @@ public static void CreateAnnotations(RuntimeEntityType runtimeEntityType)
             return ((ISnapshot)(new Snapshot<Guid, Guid?, Guid>(((ValueComparer<Guid>)(((IProperty)id).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(id)), (source.GetCurrentValue<Guid?>(parentId) == null ? null : ((ValueComparer<Guid?>)(((IProperty)parentId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid?>(parentId))), ((ValueComparer<Guid>)(((IProperty)tenantId).GetKeyValueComparer())).Snapshot(source.GetCurrentValue<Guid>(tenantId)))));
         });
     runtimeEntityType.SetCounts(new PropertyCounts(
-        propertyCount: 14,
+        propertyCount: 15,
         navigationCount: 0,
         complexPropertyCount: 0,
         complexCollectionCount: 0,
-        originalValueCount: 14,
+        originalValueCount: 15,
         shadowCount: 0,
         relationshipCount: 3,
         storeGeneratedCount: 5));
