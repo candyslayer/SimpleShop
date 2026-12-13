@@ -93,22 +93,23 @@
                 </a-space>
               </div>
 
-              <div v-else-if="field.type === 'file'" class="upload-field">
-                <a-space align="center" :size="12">
-                  <a-upload :show-upload-list="false" :accept="field.accept || '.p12,.pem'" :custom-request="(opt) => handleUpload(opt, field.name, 'file')">
-                    <a-tooltip title="上传文件">
+              <div v-else-if="field.type === 'file'" class="upload-field" style="width: 100%">
+                <div style="display: flex; align-items: flex-start; gap: 10px;">
+                  <a-upload :show-upload-list="false" :accept="field.accept || '.p12,.pem,.crt,.key'" :custom-request="(opt) => handleCertParse(opt, field.name)">
+                    <a-tooltip title="上传并解析证书 (.p12 / .pem)">
                       <a-button :loading="uploadingKey === field.name" shape="circle">
                         <template #icon><UploadOutlined /></template>
                       </a-button>
                     </a-tooltip>
                   </a-upload>
-                  <span class="upload-path">{{ formModel[field.name] || '暂未上传文件' }}</span>
-                  <a-tooltip v-if="formModel[field.name]" title="清除">
-                    <a-button type="text" danger size="small" @click="formModel[field.name] = ''">
-                      <template #icon><DeleteOutlined /></template>
-                    </a-button>
-                  </a-tooltip>
-                </a-space>
+                  <a-textarea
+                    v-model:value="formModel[field.name]"
+                    :rows="3"
+                    allow-clear
+                    placeholder="可直接粘贴证书内容 / Base64，或点击左侧按钮上传 .p12/.pem 自动解析"
+                    style="flex: 1"
+                  />
+                </div>
               </div>
             </a-form-item>
 
@@ -138,7 +139,7 @@ import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { UploadOutlined, DeleteOutlined } from '@ant-design/icons-vue'
-import { getConfigInfo, saveConfigForm, saveConfigUniq, uploadAdminFile } from '@/api/shop/platform'
+import { getConfigInfo, saveConfigForm, saveConfigUniq } from '@/api/shop/platform'
 import { uploadAdminImage } from '@/api/shop/content'
 
 const configSchema = [
@@ -466,16 +467,59 @@ async function loadData() {
   }
 }
 
-async function handleUpload({ file, onSuccess, onError }, fieldName, kind) {
+async function handleUpload({ file, onSuccess, onError }, fieldName) {
   uploadingKey.value = fieldName
   try {
     const fd = new FormData()
     fd.append('multipart', file)
-    const res = kind === 'image' ? await uploadAdminImage(fd) : await uploadAdminFile(fd)
+    const res = await uploadAdminImage(fd)
     formModel[fieldName] = res?.url || ''
     message.success('上传成功')
     onSuccess?.(res)
   } catch (err) {
+    onError?.(err)
+  } finally {
+    uploadingKey.value = ''
+  }
+}
+
+function readFileAsText(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result || ''))
+    reader.onerror = () => reject(reader.error || new Error('读取文件失败'))
+    reader.readAsText(file, 'utf-8')
+  })
+}
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const bytes = new Uint8Array(reader.result)
+      let binary = ''
+      const chunkSize = 0x8000
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize))
+      }
+      resolve(btoa(binary))
+    }
+    reader.onerror = () => reject(reader.error || new Error('读取文件失败'))
+    reader.readAsArrayBuffer(file)
+  })
+}
+
+async function handleCertParse({ file, onSuccess, onError }, fieldName) {
+  uploadingKey.value = fieldName
+  try {
+    const lowerName = (file.name || '').toLowerCase()
+    const isTextCert = lowerName.endsWith('.pem') || lowerName.endsWith('.crt') || lowerName.endsWith('.key') || lowerName.endsWith('.txt')
+    const parsed = isTextCert ? await readFileAsText(file) : await readFileAsBase64(file)
+    formModel[fieldName] = parsed.trim()
+    message.success(`已解析 ${file.name} 到输入框`)
+    onSuccess?.(parsed)
+  } catch (err) {
+    message.error(err?.message || '证书解析失败')
     onError?.(err)
   } finally {
     uploadingKey.value = ''

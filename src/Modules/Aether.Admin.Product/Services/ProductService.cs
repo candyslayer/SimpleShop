@@ -23,7 +23,7 @@ public interface IProductService
 
     Task<Page<CartItemDto>> GetCartPageAsync(bool isValid, int page, int size, CancellationToken ct);
     Task<CartCountResponse> GetCartCountAsync(bool numType, CancellationToken ct);
-    Task<CartSaveResponse> SaveCartAsync(Guid productId, int cartNum, string? productAttrUnique, bool isNew, CancellationToken ct);
+    Task<CartSaveResponse> SaveCartAsync(Guid productId, int cartNum, string? productAttrUnique, bool isNew, Guid? seckillId, CancellationToken ct, string? cartType = null);
     Task UpdateCartNumAsync(Guid id, int number, CancellationToken ct);
     Task DeleteCartAsync(string ids, CancellationToken ct);
     Task ResetCartAsync(CartResetRequest req, CancellationToken ct);
@@ -160,11 +160,11 @@ public sealed class ProductService(
         return new CartCountResponse(count);
     }
 
-    public async Task<CartSaveResponse> SaveCartAsync(Guid productId, int cartNum, string? productAttrUnique, bool isNew, CancellationToken ct)
+    public async Task<CartSaveResponse> SaveCartAsync(Guid productId, int cartNum, string? productAttrUnique, bool isNew, Guid? seckillId, CancellationToken ct, string? cartType = null)
     {
         if (cartNum < 1) throw new AppException(400, "商品数量必须大于 0");
         var actor = currentUser.Identity;
-        var id = await repo.SaveCartAsync(actor.TenantId, actor.UserId, productId, cartNum, productAttrUnique, isNew, ct);
+        var id = await repo.SaveCartAsync(actor.TenantId, actor.UserId, productId, cartNum, productAttrUnique, isNew, seckillId, ct, cartType);
         return new CartSaveResponse(id);
     }
 

@@ -79,17 +79,21 @@ export const receiveCouponBatch = (couponIds) => request({ url: '/api/front/coup
 export const getSeckillHeader = () => request({ url: '/api/front/seckill/header', method: 'get' })
 export const getSeckillList = (timeId, params) => request({ url: `/api/front/seckill/list/${timeId}`, method: 'get', params })
 export const getSeckillDetail = (id) => request({ url: `/api/front/seckill/detail/${id}`, method: 'get' })
+export const buySeckill = (params) => request({ url: '/api/front/seckill/buy', method: 'post', params })
 
 export const getCombinationList = (params) => request({ url: '/api/front/combination/list', method: 'get', params })
 export const getCombinationDetail = (id) => request({ url: `/api/front/combination/detail/${id}`, method: 'get' })
 export const getCombinationPink = (pinkId) => request({ url: `/api/front/combination/pink/${pinkId}`, method: 'get' })
 export const removePink = (data) => request({ url: '/api/front/combination/remove', method: 'post', data })
+export const buyCombination = (params) => request({ url: '/api/front/combination/buy', method: 'post', params })
 
 export const getBargainList = (params) => request({ url: '/api/front/bargain/list', method: 'get', params })
 export const getBargainDetail = (id) => request({ url: `/api/front/bargain/detail/${id}`, method: 'get' })
+export const getBargainUser = (params) => request({ url: '/api/front/bargain/user', method: 'get', params })
 export const startBargain = (data) => request({ url: '/api/front/bargain/start', method: 'post', data })
 export const helpBargain = (data) => request({ url: '/api/front/bargain/help', method: 'post', data })
 export const getBargainRecord = (params) => request({ url: '/api/front/bargain/record', method: 'get', params })
+export const buyBargain = (params) => request({ url: '/api/front/bargain/buy', method: 'post', params })
 
 // 签到 / 充值 / 分销
 export const getSignConfig = () => request({ url: '/api/front/user/sign/config', method: 'get' })

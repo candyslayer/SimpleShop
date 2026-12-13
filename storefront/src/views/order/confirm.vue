@@ -27,13 +27,13 @@
     <!-- 商品清单 -->
     <div class="card-box" style="margin-bottom: 14px;">
       <h4 style="margin-top: 0;">商品清单</h4>
-      <div v-for="item in orderData.cartInfo || []" :key="item.id" class="confirm-item">
+      <div v-for="item in (orderData.cartInfo || orderData.orderInfo || [])" :key="item.id || item.cartId" class="confirm-item">
         <img :src="item.image || '/assets/placeholder.svg'" class="confirm-img" alt="" />
         <div style="flex: 1;">
-          <div>{{ item.storeName }}</div>
-          <div style="font-size: 12px; color: #999;">{{ item.suk || '默认' }} × {{ item.cartNum }}</div>
+          <div>{{ item.storeName || item.productName }}</div>
+          <div style="font-size: 12px; color: #999;">{{ item.suk || '默认' }} × {{ item.cartNum || item.payNum }}</div>
         </div>
-        <div class="price-text">¥{{ Number(item.price * item.cartNum).toFixed(2) }}</div>
+        <div class="price-text">¥{{ Number(item.price * (item.cartNum || item.payNum || 1)).toFixed(2) }}</div>
       </div>
     </div>
 

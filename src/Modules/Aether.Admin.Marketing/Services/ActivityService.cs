@@ -6,6 +6,8 @@ using Aether.Data.Context;
 using Aether.Modules.Marketing.Dtos;
 using Aether.Modules.Marketing.Entities;
 using Aether.Modules.Member.Auth;
+using Aether.Modules.Member.Entities;
+using Aether.Modules.Product.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace Aether.Modules.Marketing.Services;
@@ -17,6 +19,7 @@ public interface IActivityService
     Task<List<SeckillTimeSlotDto>> GetSeckillHeaderAsync(CancellationToken ct);
     Task<Page<SeckillItemDto>> GetSeckillListAsync(Guid timeId, int page, int size, CancellationToken ct);
     Task<SeckillDetailDto> GetSeckillDetailAsync(Guid id, CancellationToken ct);
+    Task<Guid> BuySeckillAsync(Guid seckillId, int cartNum, string? productAttrUnique, CancellationToken ct);
 
     // Front Combination
     Task<CombinationIndexDto> GetCombinationIndexAsync(CancellationToken ct);
@@ -24,6 +27,7 @@ public interface IActivityService
     Task<CombinationDetailDto> GetCombinationDetailAsync(Guid id, CancellationToken ct);
     Task<CombinationPinkDetailDto> GetCombinationPinkAsync(Guid pinkId, CancellationToken ct);
     Task RemovePinkAsync(CombinationRemoveRequest req, CancellationToken ct);
+    Task<Guid> BuyCombinationAsync(Guid combinationId, Guid? pinkId, int cartNum, string? productAttrUnique, CancellationToken ct);
 
     // Front Bargain
     Task<BargainIndexDto> GetBargainIndexAsync(CancellationToken ct);
@@ -33,6 +37,7 @@ public interface IActivityService
     Task<BargainActionResultDto> StartBargainAsync(BargainActionRequest req, CancellationToken ct);
     Task<BargainActionResultDto> HelpBargainAsync(BargainActionRequest req, CancellationToken ct);
     Task<Page<BargainRecordDto>> GetBargainRecordAsync(int page, int size, CancellationToken ct);
+    Task<Guid> BuyBargainAsync(Guid bargainId, Guid? bargainUserId, string? productAttrUnique, CancellationToken ct);
 
     // Admin
     Task<Page<SeckillTimeSlotDto>> AdminGetSeckillSlotsAsync(int page, int size, CancellationToken ct);
@@ -54,7 +59,8 @@ public interface IActivityService
 public sealed class ActivityService(
     AppDbContext db,
     IShopCurrentUser currentUser,
-    IShopTenantResolver tenantResolver) : IActivityService
+    IShopTenantResolver tenantResolver,
+    IProductService productService) : IActivityService
 {
     private static List<string> ParseImages(string? json, string fallback)
     {
@@ -143,6 +149,41 @@ public sealed class ActivityService(
             item.Price, item.OtPrice, item.Stock, item.Sales, item.Quota, item.Num,
             item.StartTime, item.StopTime, item.Status);
         return new SeckillDetailDto(dto, ParseImages(item.Images, item.Image), item.Description);
+    }
+
+    public async Task<Guid> BuySeckillAsync(Guid seckillId, int cartNum, string? productAttrUnique, CancellationToken ct)
+    {
+        if (cartNum < 1)
+            throw new AppException(400, "商品数量必须大于 0");
+        var tenantId = tenantResolver.ResolveTenantId();
+        var now = DateTimeOffset.UtcNow;
+        var seckill = await db.Set<StoreSeckill>()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.Id == seckillId
+                                      && x.Status && !x.IsDel
+                                      && x.StartTime <= now && x.StopTime >= now, ct)
+            ?? throw new AppException(400, "秒杀活动不存在、未开始或已结束");
+        if (seckill.Stock < cartNum)
+            throw new AppException(400, "秒杀商品库存不足");
+        if (seckill.Num > 0 && cartNum > seckill.Num)
+            throw new AppException(400, $"单次限购 {seckill.Num} 件");
+        if (seckill.Quota > 0 && cartNum > seckill.Quota)
+            throw new AppException(400, $"每人限购 {seckill.Quota} 件");
+
+        if (seckill.TimeId != Guid.Empty)
+        {
+            var slot = await db.Set<StoreSeckillManger>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.Id == seckill.TimeId && x.Status && !x.IsDel, ct)
+                ?? throw new AppException(400, "秒杀时段未开启");
+            var hour = DateTimeOffset.Now.Hour;
+            if (hour < slot.StartTime || hour >= slot.EndTime)
+                throw new AppException(400, $"当前不在秒杀时段 ({slot.StartTime:D2}:00 - {slot.EndTime:D2}:00) 内");
+        }
+
+        var cart = await productService.SaveCartAsync(
+            seckill.ProductId, cartNum, productAttrUnique, true, seckillId, ct);
+        return cart.CartId;
     }
 
     // --- Front Combination ---
@@ -236,6 +277,44 @@ public sealed class ActivityService(
         if (affected == 0) throw new AppException(404, "拼团记录不存在或不可取消");
     }
 
+    public async Task<Guid> BuyCombinationAsync(Guid combinationId, Guid? pinkId, int cartNum, string? productAttrUnique, CancellationToken ct)
+    {
+        if (cartNum < 1) throw new AppException(400, "商品数量必须大于 0");
+        var actor = currentUser.Identity;
+        var now = DateTimeOffset.UtcNow;
+        var comb = await db.Set<StoreCombination>()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.Id == combinationId
+                                      && x.IsShow && !x.IsDel && x.StartTime <= now && x.StopTime >= now, ct)
+            ?? throw new AppException(400, "拼团活动不存在、未开始或已结束");
+        if (comb.Stock < cartNum)
+            throw new AppException(400, "拼团商品库存不足");
+
+        var cartType = $"combination:{comb.Id}";
+        if (pinkId.HasValue && pinkId.Value != Guid.Empty)
+        {
+            var leader = await db.Set<StorePink>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.Id == pinkId.Value
+                                          && x.Cid == comb.Id && x.KId == Guid.Empty && x.Status == 1, ct)
+                ?? throw new AppException(400, "该拼团不存在或已结束");
+            if (leader.StopTime < now)
+                throw new AppException(400, "该拼团已过期");
+            var alreadyIn = await db.Set<StorePink>().AsNoTracking()
+                .AnyAsync(x => x.TenantId == actor.TenantId && (x.Id == leader.Id || x.KId == leader.Id) && x.Uid == actor.UserId && x.Status != 3, ct);
+            if (alreadyIn)
+                throw new AppException(400, "您已参与该拼团");
+            var joined = await db.Set<StorePink>().AsNoTracking()
+                .CountAsync(x => x.TenantId == actor.TenantId && (x.Id == leader.Id || x.KId == leader.Id) && x.Status != 3, ct);
+            if (joined >= leader.People)
+                throw new AppException(400, "该拼团已满员");
+            cartType = $"combination:{comb.Id}:{leader.Id}";
+        }
+
+        var cart = await productService.SaveCartAsync(comb.ProductId, cartNum, productAttrUnique, true, null, ct, cartType);
+        return cart.CartId;
+    }
+
     // --- Front Bargain ---
 
     public async Task<BargainIndexDto> GetBargainIndexAsync(CancellationToken ct)
@@ -314,9 +393,12 @@ public sealed class ActivityService(
     public async Task<BargainActionResultDto> StartBargainAsync(BargainActionRequest req, CancellationToken ct)
     {
         var actor = currentUser.Identity;
+        var now = DateTimeOffset.UtcNow;
         var bargain = await db.Set<StoreBargain>().AsNoTracking()
-            .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.Id == req.BargainId && x.Status && !x.IsDel, ct)
-            ?? throw new AppException(404, "砍价活动不存在");
+            .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.Id == req.BargainId
+                                      && x.Status && !x.IsDel && x.StartTime <= now && x.StopTime >= now, ct)
+            ?? throw new AppException(404, "砍价活动不存在或已结束");
+        if (bargain.Stock < 1) throw new AppException(400, "砍价商品库存不足");
 
         var existing = await db.Set<StoreBargainUser>()
             .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.BargainId == req.BargainId && x.Uid == actor.UserId && x.Status == 1, ct);
@@ -357,9 +439,10 @@ public sealed class ActivityService(
             .AnyAsync(x => x.TenantId == actor.TenantId && x.BargainUserId == bu.Id && x.Uid == actor.UserId, ct);
         if (alreadyHelped) throw new AppException(400, "您已经帮砍过了");
 
+        var now = DateTimeOffset.UtcNow;
         var bargain = await db.Set<StoreBargain>().AsNoTracking()
-            .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.Id == bu.BargainId, ct)
-            ?? throw new AppException(404, "砍价活动不存在");
+            .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.Id == bu.BargainId && x.Status && !x.IsDel && x.StopTime >= now, ct)
+            ?? throw new AppException(404, "砍价活动不存在或已结束");
 
         var maxCutTotal = Math.Max(0, bu.BargainPrice - bu.BargainPriceMin);
         var remainingCut = Math.Max(0, maxCutTotal - bu.Price);
@@ -378,6 +461,8 @@ public sealed class ActivityService(
         bu.Price += cut;
         if (bu.Price >= maxCutTotal) bu.Status = 3;
 
+        var helper = await db.Set<ShopUser>().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.Id == actor.UserId, ct);
         db.Set<StoreBargainUserHelp>().Add(new StoreBargainUserHelp
         {
             Id = Guid.NewGuid(),
@@ -385,13 +470,45 @@ public sealed class ActivityService(
             BargainId = bu.BargainId,
             BargainUserId = bu.Id,
             Uid = actor.UserId,
-            Nickname = "好友助力",
+            Nickname = helper?.Nickname ?? "好友助力",
+            Avatar = helper?.Avatar ?? "",
             Price = cut
         });
         await db.SaveChangesAsync(ct);
 
         var remainPrice = Math.Max(bu.BargainPriceMin, bu.BargainPrice - bu.Price);
         return new BargainActionResultDto(bu.Id, cut, remainPrice, bu.Status);
+    }
+
+    public async Task<Guid> BuyBargainAsync(Guid bargainId, Guid? bargainUserId, string? productAttrUnique, CancellationToken ct)
+    {
+        var actor = currentUser.Identity;
+        var now = DateTimeOffset.UtcNow;
+        var bargain = await db.Set<StoreBargain>().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.Id == bargainId
+                                      && x.Status && !x.IsDel && x.StartTime <= now && x.StopTime >= now, ct)
+            ?? throw new AppException(400, "砍价活动不存在或已结束");
+        if (bargain.Stock < 1) throw new AppException(400, "砍价商品库存不足");
+
+        StoreBargainUser? bu = null;
+        if (bargainUserId.HasValue && bargainUserId.Value != Guid.Empty)
+        {
+            bu = await db.Set<StoreBargainUser>().AsNoTracking()
+                .FirstOrDefaultAsync(x => x.TenantId == actor.TenantId && x.Id == bargainUserId.Value && x.BargainId == bargainId, ct);
+        }
+        else
+        {
+            bu = await db.Set<StoreBargainUser>().AsNoTracking()
+                .Where(x => x.TenantId == actor.TenantId && x.BargainId == bargainId && x.Uid == actor.UserId && x.Status != 2)
+                .OrderByDescending(x => x.CreatedAt)
+                .FirstOrDefaultAsync(ct);
+        }
+        if (bu is null || bu.Uid != actor.UserId || bu.Status == 2)
+            throw new AppException(400, "请先发起砍价");
+
+        var cart = await productService.SaveCartAsync(
+            bargain.ProductId, 1, productAttrUnique, true, null, ct, $"bargain:{bargain.Id}:{bu.Id}");
+        return cart.CartId;
     }
 
     public async Task<Page<BargainRecordDto>> GetBargainRecordAsync(int page, int size, CancellationToken ct)

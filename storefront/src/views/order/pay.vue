@@ -11,6 +11,15 @@
         <div>
           <a-button type="primary" danger size="large" :loading="paying" block @click="handlePay">立即支付</a-button>
         </div>
+        <div v-if="payResult && !payResult.paid" style="margin-top: 16px;">
+          <a-alert type="warning" show-icon :message="payResult.message || '请在微信中完成支付'" />
+          <a v-if="payResult.mwebUrl" :href="payResult.mwebUrl" target="_blank">
+            <a-button type="primary" style="margin-top: 12px;">打开微信支付</a-button>
+          </a>
+          <div v-if="payResult.codeUrl" style="margin-top: 12px; word-break: break-all; color: #666;">
+            {{ payResult.codeUrl }}
+          </div>
+        </div>
       </template>
 
       <a-result v-else status="success" title="支付成功" :sub-title="`订单号：${orderNo}`">
@@ -39,13 +48,17 @@ const orderNo = ref(route.query.orderNo || '')
 const payType = ref(route.query.payType || 'yue')
 const paying = ref(false)
 const paidSuccess = ref(false)
+const payResult = ref(null)
 
 async function handlePay() {
   paying.value = true
   try {
-    await payOrder({ uni: orderNo.value, paytype: payType.value, from: 'h5' })
-    paidSuccess.value = true
-    await userStore.refreshUser()
+    const res = await payOrder({ uni: orderNo.value, paytype: payType.value, from: 'h5' })
+    payResult.value = res
+    if (res?.paid === true) {
+      paidSuccess.value = true
+      await userStore.refreshUser()
+    }
   } finally {
     paying.value = false
   }

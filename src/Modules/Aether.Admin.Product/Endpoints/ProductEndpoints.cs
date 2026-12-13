@@ -72,8 +72,8 @@ public static class ProductEndpoints
             Ok(await service.GetCartCountAsync(numType, ct)))
             .RequireShopAuth();
 
-        cart.MapPost("/save", async (Guid productId, IProductService service, CancellationToken ct, int cartNum = 1, string? productAttrUnique = null, bool isNew = false) =>
-            Ok(await service.SaveCartAsync(productId, cartNum, productAttrUnique, isNew, ct)))
+        cart.MapPost("/save", async (Guid productId, IProductService service, CancellationToken ct, int cartNum = 1, string? productAttrUnique = null, bool isNew = false, Guid? seckillId = null) =>
+            Ok(await service.SaveCartAsync(productId, cartNum, productAttrUnique, isNew, seckillId, ct)))
             .RequireShopAuth();
 
         cart.MapPost("/num", async (Guid id, int number, IProductService service, CancellationToken ct) =>

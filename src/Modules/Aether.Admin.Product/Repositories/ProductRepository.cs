@@ -24,7 +24,7 @@ public interface IProductRepository
 
     Task<Page<CartItemDto>> GetCartPageAsync(Guid tenantId, Guid userId, bool isValid, int page, int size, CancellationToken ct);
     Task<int> GetCartCountAsync(Guid tenantId, Guid userId, bool countSum, CancellationToken ct);
-    Task<Guid> SaveCartAsync(Guid tenantId, Guid userId, Guid productId, int cartNum, string? attrUnique, bool isNew, CancellationToken ct);
+    Task<Guid> SaveCartAsync(Guid tenantId, Guid userId, Guid productId, int cartNum, string? attrUnique, bool isNew, Guid? seckillId, CancellationToken ct, string? cartType = null);
     Task UpdateCartNumAsync(Guid tenantId, Guid userId, Guid cartId, int number, CancellationToken ct);
     Task DeleteCartAsync(Guid tenantId, Guid userId, Guid[] ids, CancellationToken ct);
     Task ResetCartAsync(Guid tenantId, Guid userId, CartResetRequest req, CancellationToken ct);
@@ -239,19 +239,23 @@ public sealed class ProductRepository(AppDbContext db) : IProductRepository
             : await query.CountAsync(ct);
     }
 
-    public async Task<Guid> SaveCartAsync(Guid tenantId, Guid userId, Guid productId, int cartNum, string? attrUnique, bool isNew, CancellationToken ct)
+    public async Task<Guid> SaveCartAsync(Guid tenantId, Guid userId, Guid productId, int cartNum, string? attrUnique, bool isNew, Guid? seckillId, CancellationToken ct, string? cartType = null)
     {
         var product = await db.Set<StoreProduct>()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.Id == productId && x.IsShow && !x.IsDel, ct)
             ?? throw new AppException(404, "商品不存在或已下架");
 
+        var resolvedType = !string.IsNullOrWhiteSpace(cartType)
+            ? cartType
+            : (seckillId.HasValue ? $"seckill:{seckillId.Value}" : "product");
+
         var unique = attrUnique ?? string.Empty;
         if (!isNew)
         {
             var existing = await db.Set<StoreCart>()
                 .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.UserId == userId && !x.IsNew && x.Status
-                                          && x.ProductId == productId && x.ProductAttrUnique == unique, ct);
+                                          && x.Type == resolvedType && x.ProductId == productId && x.ProductAttrUnique == unique, ct);
             if (existing is not null)
             {
                 existing.CartNum += cartNum;
@@ -266,7 +270,7 @@ public sealed class ProductRepository(AppDbContext db) : IProductRepository
             Id = Guid.NewGuid(),
             TenantId = tenantId,
             UserId = userId,
-            Type = "product",
+            Type = resolvedType,
             ProductId = product.Id,
             ProductAttrUnique = unique,
             CartNum = cartNum,

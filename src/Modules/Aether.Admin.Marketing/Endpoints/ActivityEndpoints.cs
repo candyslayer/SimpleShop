@@ -24,6 +24,8 @@ public static class ActivityEndpoints
             Ok(await s.GetSeckillListAsync(timeId, page, size, ct))).AllowAnonymous();
         seckill.MapGet("/detail/{id:guid}", async (Guid id, IActivityService s, CancellationToken ct) =>
             Ok(await s.GetSeckillDetailAsync(id, ct))).AllowAnonymous();
+        seckill.MapPost("/buy", async (Guid seckillId, IActivityService s, CancellationToken ct, int cartNum = 1, string? productAttrUnique = null) =>
+            Ok(await s.BuySeckillAsync(seckillId, cartNum, productAttrUnique, ct))).RequireShopAuth();
 
         // 2. Front Combination
         var comb = app.MapGroup("/api/front/combination").WithTags("ShopCombination");
@@ -42,6 +44,8 @@ public static class ActivityEndpoints
             await s.RemovePinkAsync(req, ct);
             return Done();
         }).RequireShopAuth();
+        comb.MapPost("/buy", async (Guid combinationId, IActivityService s, CancellationToken ct, Guid? pinkId = null, int cartNum = 1, string? productAttrUnique = null) =>
+            Ok(await s.BuyCombinationAsync(combinationId, pinkId, cartNum, productAttrUnique, ct))).RequireShopAuth();
 
         // 3. Front Bargain
         var bargain = app.MapGroup("/api/front/bargain").WithTags("ShopBargain");
@@ -61,6 +65,8 @@ public static class ActivityEndpoints
             Ok(await s.HelpBargainAsync(req, ct))).RequireShopAuth();
         bargain.MapGet("/record", async (IActivityService s, CancellationToken ct, int page = 1, int size = 20) =>
             Ok(await s.GetBargainRecordAsync(page, size, ct))).RequireShopAuth();
+        bargain.MapPost("/buy", async (Guid bargainId, IActivityService s, CancellationToken ct, Guid? bargainUserId = null, string? productAttrUnique = null) =>
+            Ok(await s.BuyBargainAsync(bargainId, bargainUserId, productAttrUnique, ct))).RequireShopAuth();
 
         // 4. Admin Seckill / Combination / Bargain
         var admSeckill = app.MapGroup("/api/admin/store/seckill").WithTags("AdminSeckill").RequireAuthorization();

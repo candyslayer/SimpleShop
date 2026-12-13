@@ -56,21 +56,130 @@ public sealed class OrderRepository(AppDbContext db) : IOrderRepository
             .Where(x => x.TenantId == tenantId && pids.Contains(x.ProductId) && !x.IsDel)
             .ToListAsync(ct);
 
+        var seckillIds = rows
+            .Where(x => x.Cart.Type.StartsWith("seckill:", StringComparison.Ordinal))
+            .Select(x => Guid.TryParse(x.Cart.Type["seckill:".Length..], out var id) ? id : Guid.Empty)
+            .Where(x => x != Guid.Empty)
+            .Distinct()
+            .ToArray();
+        var seckills = seckillIds.Length > 0
+            ? await db.Set<StoreSeckill>().AsNoTracking()
+                .Where(x => x.TenantId == tenantId && seckillIds.Contains(x.Id) && x.Status && !x.IsDel)
+                .ToListAsync(ct)
+            : [];
+
+        var combIds = rows
+            .Where(x => x.Cart.Type.StartsWith("combination:", StringComparison.Ordinal))
+            .Select(x =>
+            {
+                var parts = x.Cart.Type["combination:".Length..].Split(':', StringSplitOptions.RemoveEmptyEntries);
+                return parts.Length > 0 && Guid.TryParse(parts[0], out var id) ? id : Guid.Empty;
+            })
+            .Where(x => x != Guid.Empty)
+            .Distinct()
+            .ToArray();
+        var combinations = combIds.Length > 0
+            ? await db.Set<StoreCombination>().AsNoTracking()
+                .Where(x => x.TenantId == tenantId && combIds.Contains(x.Id) && x.IsShow && !x.IsDel)
+                .ToListAsync(ct)
+            : [];
+
+        var bargainIds = rows
+            .Where(x => x.Cart.Type.StartsWith("bargain:", StringComparison.Ordinal))
+            .Select(x =>
+            {
+                var parts = x.Cart.Type["bargain:".Length..].Split(':', StringSplitOptions.RemoveEmptyEntries);
+                return parts.Length > 0 && Guid.TryParse(parts[0], out var id) ? id : Guid.Empty;
+            })
+            .Where(x => x != Guid.Empty)
+            .Distinct()
+            .ToArray();
+        var bargains = bargainIds.Length > 0
+            ? await db.Set<StoreBargain>().AsNoTracking()
+                .Where(x => x.TenantId == tenantId && bargainIds.Contains(x.Id) && x.Status && !x.IsDel)
+                .ToListAsync(ct)
+            : [];
+        var bargainUsers = bargainIds.Length > 0
+            ? await db.Set<StoreBargainUser>().AsNoTracking()
+                .Where(x => x.TenantId == tenantId && x.Uid == userId && bargainIds.Contains(x.BargainId) && x.Status != 2)
+                .ToListAsync(ct)
+            : [];
+
+        var now = DateTimeOffset.UtcNow;
         return rows.Select(x =>
         {
             var sku = skus.FirstOrDefault(s => s.ProductId == x.Product.Id && s.Unique == x.Cart.ProductAttrUnique);
-            var stock = sku?.Stock ?? x.Product.Stock;
+            string? actTitle = null;
+            string? actImage = null;
+            decimal? actPrice = null;
+            int? actStock = null;
+
+            if (x.Cart.Type.StartsWith("seckill:", StringComparison.Ordinal))
+            {
+                var seckill = Guid.TryParse(x.Cart.Type["seckill:".Length..], out var seckillId)
+                    ? seckills.FirstOrDefault(s => s.Id == seckillId)
+                    : null;
+                if (seckill is null)
+                    throw new AppException(400, "秒杀活动已失效或已下架");
+                if (seckill.StartTime > now || seckill.StopTime < now)
+                    throw new AppException(400, "秒杀活动未开始或已结束");
+                if (seckill.Stock < x.Cart.CartNum)
+                    throw new AppException(400, $"秒杀商品「{seckill.Title}」库存不足");
+                actTitle = seckill.Title;
+                actImage = seckill.Image;
+                actPrice = seckill.Price;
+                actStock = seckill.Stock;
+            }
+            else if (x.Cart.Type.StartsWith("combination:", StringComparison.Ordinal))
+            {
+                var parts = x.Cart.Type["combination:".Length..].Split(':', StringSplitOptions.RemoveEmptyEntries);
+                var comb = parts.Length > 0 && Guid.TryParse(parts[0], out var cid)
+                    ? combinations.FirstOrDefault(c => c.Id == cid)
+                    : null;
+                if (comb is null)
+                    throw new AppException(400, "拼团活动已失效或已下架");
+                if (comb.StartTime > now || comb.StopTime < now)
+                    throw new AppException(400, "拼团活动未开始或已结束");
+                if (comb.Stock < x.Cart.CartNum)
+                    throw new AppException(400, $"拼团商品「{comb.Title}」库存不足");
+                actTitle = comb.Title;
+                actImage = comb.Image;
+                actPrice = comb.Price;
+                actStock = comb.Stock;
+            }
+            else if (x.Cart.Type.StartsWith("bargain:", StringComparison.Ordinal))
+            {
+                var parts = x.Cart.Type["bargain:".Length..].Split(':', StringSplitOptions.RemoveEmptyEntries);
+                var bargain = parts.Length > 0 && Guid.TryParse(parts[0], out var bid)
+                    ? bargains.FirstOrDefault(b => b.Id == bid)
+                    : null;
+                var bu = parts.Length > 1 && Guid.TryParse(parts[1], out var buid)
+                    ? bargainUsers.FirstOrDefault(u => u.Id == buid)
+                    : null;
+                if (bargain is null || bu is null)
+                    throw new AppException(400, "砍价活动已失效或未发起砍价");
+                if (bargain.StartTime > now || bargain.StopTime < now)
+                    throw new AppException(400, "砍价活动未开始或已结束");
+                if (bargain.Stock < x.Cart.CartNum)
+                    throw new AppException(400, $"砍价商品「{bargain.Title}」库存不足");
+                actTitle = bargain.Title;
+                actImage = bargain.Image;
+                actPrice = Math.Max(bu.BargainPriceMin, bu.BargainPrice - bu.Price);
+                actStock = bargain.Stock;
+            }
+
+            var stock = actStock ?? sku?.Stock ?? x.Product.Stock;
             if (stock < x.Cart.CartNum)
                 throw new AppException(400, $"商品「{x.Product.StoreName}」库存不足");
 
             return new OrderConfirmItemDto(
                 x.Cart.Id,
                 x.Product.Id,
-                x.Product.StoreName,
-                sku is not null && !string.IsNullOrEmpty(sku.Image) ? sku.Image : x.Product.Image,
+                actTitle ?? x.Product.StoreName,
+                !string.IsNullOrEmpty(actImage) ? actImage : (sku is not null && !string.IsNullOrEmpty(sku.Image) ? sku.Image : x.Product.Image),
                 sku?.Suk ?? "默认规格",
                 x.Cart.ProductAttrUnique,
-                sku?.Price ?? x.Product.Price,
+                actPrice ?? sku?.Price ?? x.Product.Price,
                 x.Product.VipPrice,
                 x.Product.Postage,
                 x.Product.IsPostage,
@@ -110,6 +219,15 @@ public sealed class OrderRepository(AppDbContext db) : IOrderRepository
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var now = DateTimeOffset.UtcNow;
 
+        var orderNo = $"ORD{now:yyyyMMddHHmmss}{Random.Shared.Next(1000, 9999)}";
+        var orderId = Guid.NewGuid();
+        var cartsById = await db.Set<StoreCart>()
+            .AsNoTracking()
+            .Where(x => x.TenantId == tenantId && x.UserId == userId && cartIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, ct);
+        var buyer = await db.Set<ShopUser>().AsNoTracking()
+            .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.Id == userId, ct);
+
         foreach (var item in items)
         {
             var prodUpdated = await db.Set<StoreProduct>()
@@ -128,6 +246,98 @@ public sealed class OrderRepository(AppDbContext db) : IOrderRepository
                     .ExecuteUpdateAsync(s => s
                         .SetProperty(x => x.Stock, x => x.Stock - item.PayNum)
                         .SetProperty(x => x.Sales, x => x.Sales + item.PayNum), ct);
+            }
+
+            if (!cartsById.TryGetValue(item.CartId, out var cart)) continue;
+
+            if (cart.Type.StartsWith("seckill:", StringComparison.Ordinal)
+                && Guid.TryParse(cart.Type["seckill:".Length..], out var seckillId))
+            {
+                var seckillUpdated = await db.Set<StoreSeckill>()
+                    .Where(x => x.TenantId == tenantId && x.Id == seckillId && x.ProductId == item.ProductId
+                                && x.Status && !x.IsDel && x.Stock >= item.PayNum)
+                    .ExecuteUpdateAsync(s => s
+                        .SetProperty(x => x.Stock, x => x.Stock - item.PayNum)
+                        .SetProperty(x => x.Sales, x => x.Sales + item.PayNum)
+                        .SetProperty(x => x.UpdatedAt, now), ct);
+                if (seckillUpdated == 0)
+                    throw new AppException(400, $"秒杀商品「{item.ProductName}」库存不足");
+            }
+            else if (cart.Type.StartsWith("combination:", StringComparison.Ordinal))
+            {
+                var parts = cart.Type["combination:".Length..].Split(':', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length > 0 && Guid.TryParse(parts[0], out var combId))
+                {
+                    var comb = await db.Set<StoreCombination>().AsNoTracking()
+                        .FirstOrDefaultAsync(x => x.TenantId == tenantId && x.Id == combId && x.IsShow && !x.IsDel, ct)
+                        ?? throw new AppException(400, "拼团活动不存在");
+                    var combUpdated = await db.Set<StoreCombination>()
+                        .Where(x => x.TenantId == tenantId && x.Id == combId && x.Stock >= item.PayNum)
+                        .ExecuteUpdateAsync(s => s
+                            .SetProperty(x => x.Stock, x => x.Stock - item.PayNum)
+                            .SetProperty(x => x.Sales, x => x.Sales + item.PayNum)
+                            .SetProperty(x => x.UpdatedAt, now), ct);
+                    if (combUpdated == 0)
+                        throw new AppException(400, $"拼团商品「{item.ProductName}」库存不足");
+
+                    var kId = parts.Length > 1 && Guid.TryParse(parts[1], out var parsedKId) ? parsedKId : Guid.Empty;
+                    var pink = new StorePink
+                    {
+                        Id = Guid.NewGuid(),
+                        TenantId = tenantId,
+                        Cid = combId,
+                        Uid = userId,
+                        Nickname = buyer?.Nickname ?? "会员",
+                        Avatar = buyer?.Avatar ?? string.Empty,
+                        OrderId = orderNo,
+                        TotalNum = item.PayNum,
+                        TotalPrice = item.Price * item.PayNum,
+                        People = comb.People,
+                        KId = kId,
+                        StartTime = now,
+                        StopTime = now.AddHours(Math.Max(1, comb.EffectiveTime)),
+                        Status = kId == Guid.Empty && comb.People <= 1 ? 2 : 1,
+                        CreatedAt = now,
+                        UpdatedAt = now
+                    };
+                    db.Set<StorePink>().Add(pink);
+                    await db.SaveChangesAsync(ct);
+
+                    if (kId != Guid.Empty)
+                    {
+                        var joinedCount = await db.Set<StorePink>()
+                            .CountAsync(x => x.TenantId == tenantId && (x.Id == kId || x.KId == kId) && x.Status != 3, ct);
+                        if (joinedCount >= comb.People)
+                        {
+                            await db.Set<StorePink>()
+                                .Where(x => x.TenantId == tenantId && (x.Id == kId || x.KId == kId) && x.Status == 1)
+                                .ExecuteUpdateAsync(s => s
+                                    .SetProperty(x => x.Status, 2)
+                                    .SetProperty(x => x.UpdatedAt, now), ct);
+                        }
+                    }
+                }
+            }
+            else if (cart.Type.StartsWith("bargain:", StringComparison.Ordinal))
+            {
+                var parts = cart.Type["bargain:".Length..].Split(':', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length > 1 && Guid.TryParse(parts[0], out var bargainId) && Guid.TryParse(parts[1], out var bargainUserId))
+                {
+                    var bargainUpdated = await db.Set<StoreBargain>()
+                        .Where(x => x.TenantId == tenantId && x.Id == bargainId && x.Status && !x.IsDel && x.Stock >= item.PayNum)
+                        .ExecuteUpdateAsync(s => s
+                            .SetProperty(x => x.Stock, x => x.Stock - item.PayNum)
+                            .SetProperty(x => x.Sales, x => x.Sales + item.PayNum)
+                            .SetProperty(x => x.UpdatedAt, now), ct);
+                    if (bargainUpdated == 0)
+                        throw new AppException(400, $"砍价商品「{item.ProductName}」库存不足");
+
+                    await db.Set<StoreBargainUser>()
+                        .Where(x => x.TenantId == tenantId && x.Id == bargainUserId && x.Uid == userId)
+                        .ExecuteUpdateAsync(s => s
+                            .SetProperty(x => x.Status, 3)
+                            .SetProperty(x => x.UpdatedAt, now), ct);
+                }
             }
         }
 
@@ -154,8 +364,6 @@ public sealed class OrderRepository(AppDbContext db) : IOrderRepository
                 throw new AppException(400, "积分不足");
         }
 
-        var orderNo = $"ORD{now:yyyyMMddHHmmss}{Random.Shared.Next(1000, 9999)}";
-        var orderId = Guid.NewGuid();
         var fullAddr = addr is not null ? $"{addr.Province}{addr.City}{addr.District}{addr.Detail}" : string.Empty;
 
         var order = new StoreOrder

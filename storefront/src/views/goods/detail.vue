@@ -29,13 +29,13 @@
         </div>
 
         <div class="price-banner">
-          <span class="price-text" style="font-size: 26px;">¥{{ Number(activeSku?.price ?? product.price ?? 0).toFixed(2) }}</span>
-          <span class="ot-price" v-if="product.otPrice" style="margin-left: 10px;">¥{{ Number(product.otPrice).toFixed(2) }}</span>
+          <span class="price-text" style="font-size: 26px;">¥{{ Number(seckillInfo?.productInfo?.price ?? activeSku?.price ?? product.price ?? 0).toFixed(2) }}</span>
+          <span class="ot-price" v-if="seckillInfo?.productInfo?.otPrice ?? product.otPrice" style="margin-left: 10px;">¥{{ Number(seckillInfo?.productInfo?.otPrice ?? product.otPrice).toFixed(2) }}</span>
         </div>
 
         <div class="meta-row">
           <span>销量: {{ product.sales || 0 }}</span>
-          <span>库存: {{ activeSku?.stock ?? product.stock ?? 0 }}</span>
+          <span>库存: {{ seckillInfo?.productInfo?.stock ?? activeSku?.stock ?? product.stock ?? 0 }}</span>
           <span>{{ product.isPostage ? '包邮' : `运费 ¥${product.postage || 0}` }}</span>
         </div>
 
@@ -63,7 +63,7 @@
 
         <div style="margin-top: 16px; display: flex; align-items: center; gap: 12px;">
           <span>数量：</span>
-          <a-input-number v-model:value="qty" :min="1" :max="Math.max(1, activeSku?.stock ?? product.stock ?? 99)" />
+          <a-input-number v-model:value="qty" :min="1" :max="Math.max(1, seckillInfo?.productInfo?.stock ?? activeSku?.stock ?? product.stock ?? 99)" />
         </div>
 
         <div class="detail-actions">
@@ -139,7 +139,7 @@ import { message } from 'ant-design-vue'
 import { HeartOutlined, HeartFilled, ShareAltOutlined, CustomerServiceOutlined } from '@ant-design/icons-vue'
 import {
   getProductDetail, getReplySummary, getReplyList, getCouponCenter, receiveCoupon,
-  addToCart, addCollect, delCollect, getQrCode
+  addToCart, addCollect, delCollect, getQrCode, getSeckillDetail, buySeckill
 } from '@/api/front'
 import { useUserStore } from '@/stores/user'
 
@@ -148,6 +148,7 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const detail = ref(null)
+const seckillInfo = ref(null)
 const product = computed(() => detail.value?.productInfo || detail.value)
 const activeImage = ref('')
 const isCollect = ref(false)
@@ -235,12 +236,21 @@ async function toggleCollect() {
 
 async function handleCart(isNew) {
   if (!userStore.isLoggedIn) return router.push('/login')
-  const res = await addToCart({
-    productId: product.value.id,
+  const commonParams = {
     cartNum: qty.value,
     productAttrUnique: activeSku.value?.id || activeSku.value?.unique || undefined,
     isNew
-  })
+  }
+  const res = route.query.seckillId
+    ? await buySeckill({
+        seckillId: route.query.seckillId,
+        cartNum: qty.value,
+        productAttrUnique: activeSku.value?.id || activeSku.value?.unique || undefined
+      })
+    : await addToCart({
+        productId: product.value.id,
+        ...commonParams
+      })
   await userStore.refreshCartCount()
   if (isNew) {
     const cartId = res?.cartId || res?.id || res
@@ -258,6 +268,9 @@ onMounted(async () => {
     getCouponCenter({ productId: id, page: 1, size: 10 }).catch(() => ({ items: [] }))
   ])
   detail.value = d
+  if (route.query.seckillId) {
+    seckillInfo.value = await getSeckillDetail(route.query.seckillId).catch(() => null)
+  }
   activeImage.value = gallery.value[0]
   isCollect.value = Boolean(d?.userCollect)
   selectedAttrs.value = attrList.value.map(a => a.values[0] || '')
