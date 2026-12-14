@@ -17,6 +17,7 @@ export const deleteSeckill = (id) => request({ url: '/api/admin/store/seckill/de
 
 // 拼团管理
 export const getCombinationList = (params) => request({ url: '/api/admin/store/combination/list', method: 'get', params })
+export const getCombinationPinkList = (params) => request({ url: '/api/admin/store/combination/pink/list', method: 'get', params })
 export const saveCombination = (data) => request({ url: '/api/admin/store/combination/save', method: 'post', data })
 export const deleteCombination = (id) => request({ url: '/api/admin/store/combination/delete', method: 'get', params: { id } })
 

@@ -262,6 +262,7 @@ namespace Aether.Host;
 [JsonSerializable(typeof(AdminSeckillSaveRequest))]
 [JsonSerializable(typeof(ApiResponse<CombinationIndexDto>))]
 [JsonSerializable(typeof(ApiResponse<Page<CombinationItemDto>>))]
+[JsonSerializable(typeof(ApiResponse<Page<PinkRecordDto>>))]
 [JsonSerializable(typeof(ApiResponse<CombinationDetailDto>))]
 [JsonSerializable(typeof(ApiResponse<CombinationPinkDetailDto>))]
 [JsonSerializable(typeof(CombinationRemoveRequest))]

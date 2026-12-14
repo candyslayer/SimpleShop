@@ -48,6 +48,7 @@ public interface IActivityService
     Task AdminDeleteSeckillAsync(Guid id, CancellationToken ct);
 
     Task<Page<CombinationItemDto>> AdminGetCombinationListAsync(bool? isShow, int page, int size, CancellationToken ct);
+    Task<Page<PinkRecordDto>> AdminGetPinkListAsync(int? status, int page, int size, CancellationToken ct);
     Task<Guid> AdminSaveCombinationAsync(AdminCombinationSaveRequest req, CancellationToken ct);
     Task AdminDeleteCombinationAsync(Guid id, CancellationToken ct);
 
@@ -214,6 +215,27 @@ public sealed class ActivityService(
                 x.StartTime, x.StopTime, x.IsHost, x.IsShow))
             .ToListAsync(ct);
         return new Page<CombinationItemDto>(items, total, page, size);
+    }
+
+    public async Task<Page<PinkRecordDto>> AdminGetPinkListAsync(int? status, int page, int size, CancellationToken ct)
+    {
+        Validation.Paging(page, size);
+        var tenantId = tenantResolver.ResolveTenantId();
+        var q = db.Set<StorePink>().AsNoTracking()
+            .Where(x => x.TenantId == tenantId && x.KId == Guid.Empty);
+        if (status.HasValue) q = q.Where(x => x.Status == status.Value);
+        var total = await q.CountAsync(ct);
+        var leaders = await q.OrderByDescending(x => x.CreatedAt)
+            .Skip((page - 1) * size).Take(size)
+            .ToListAsync(ct);
+        var items = new List<PinkRecordDto>(leaders.Count);
+        foreach (var p in leaders)
+        {
+            var joined = await db.Set<StorePink>().AsNoTracking()
+                .CountAsync(x => x.TenantId == tenantId && (x.Id == p.Id || x.KId == p.Id) && x.Status != 3, ct);
+            items.Add(new PinkRecordDto(p.Id, p.Cid, p.Uid, p.Nickname, p.Avatar, p.People, Math.Max(0, p.People - joined), p.StopTime, p.Status));
+        }
+        return new Page<PinkRecordDto>(items, total, page, size);
     }
 
     public async Task<CombinationDetailDto> GetCombinationDetailAsync(Guid id, CancellationToken ct)

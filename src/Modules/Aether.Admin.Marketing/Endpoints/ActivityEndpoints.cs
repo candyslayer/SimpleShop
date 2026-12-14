@@ -86,6 +86,8 @@ public static class ActivityEndpoints
         var admComb = app.MapGroup("/api/admin/store/combination").WithTags("AdminCombination").RequireAuthorization();
         admComb.MapGet("/list", async (IActivityService s, CancellationToken ct, bool? isShow = null, int page = 1, int size = 20) =>
             Ok(await s.AdminGetCombinationListAsync(isShow, page, size, ct))).RequirePermission(MarketingAdminPermissions.CouponQuery);
+        admComb.MapGet("/pink/list", async (IActivityService s, CancellationToken ct, int? status = null, int page = 1, int size = 20) =>
+            Ok(await s.AdminGetPinkListAsync(status, page, size, ct))).RequirePermission(MarketingAdminPermissions.CouponQuery);
         admComb.MapPost("/save", async (AdminCombinationSaveRequest req, IActivityService s, CancellationToken ct) =>
             Ok(await s.AdminSaveCombinationAsync(req, ct))).RequirePermission(MarketingAdminPermissions.CouponManage);
         admComb.MapGet("/delete", async (Guid id, IActivityService s, CancellationToken ct) =>

@@ -18,9 +18,9 @@
         </div>
         <div class="goods-grid" v-if="seckillList.length">
           <div v-for="item in seckillList" :key="item.id" class="goods-card">
-            <img :src="item.image || '/assets/placeholder.svg'" class="goods-thumb" alt="" @click="router.push(`/goods/${item.productId}`)" />
+            <img :src="item.image || '/assets/placeholder.svg'" class="goods-thumb" alt="" @click="router.push(`/marketing/seckill/${item.id}`)" />
             <div class="goods-body">
-              <div class="goods-title line-2" @click="router.push(`/goods/${item.productId}`)">{{ item.title }}</div>
+              <div class="goods-title line-2" @click="router.push(`/marketing/seckill/${item.id}`)">{{ item.title }}</div>
               <div class="goods-meta">
                 <div>
                   <span class="price-text">¥{{ Number(item.price || 0).toFixed(2) }}</span>
@@ -40,9 +40,9 @@
       <template v-else-if="activeKey === 'group'">
         <div class="goods-grid" v-if="combList.length">
           <div v-for="item in combList" :key="item.id" class="goods-card">
-            <img :src="item.image || '/assets/placeholder.svg'" class="goods-thumb" alt="" @click="router.push(`/goods/${item.productId}`)" />
+            <img :src="item.image || '/assets/placeholder.svg'" class="goods-thumb" alt="" @click="router.push(`/marketing/group/${item.id}`)" />
             <div class="goods-body">
-              <div class="goods-title line-2" @click="router.push(`/goods/${item.productId}`)">
+              <div class="goods-title line-2" @click="router.push(`/marketing/group/${item.id}`)">
                 <a-tag color="purple">{{ item.people }}人团</a-tag>{{ item.title }}
               </div>
               <div class="goods-meta">
@@ -50,7 +50,7 @@
                   <span class="price-text">¥{{ Number(item.price || 0).toFixed(2) }}</span>
                   <span class="ot-price" style="margin-left: 4px;">¥{{ Number(item.otPrice || 0).toFixed(2) }}</span>
                 </div>
-                <a-button type="primary" danger size="small" @click="openCombModal(item)">去拼团</a-button>
+                <a-button type="primary" danger size="small" @click="router.push(`/marketing/group/${item.id}`)">去拼团</a-button>
               </div>
             </div>
           </div>
@@ -62,11 +62,16 @@
 
       <!-- 3. 砍价 -->
       <template v-else>
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
+          <a-button type="primary" ghost size="small" @click="router.push('/marketing/bargain/record')">
+            我的砍价记录
+          </a-button>
+        </div>
         <div class="goods-grid" v-if="bargainList.length">
           <div v-for="item in bargainList" :key="item.id" class="goods-card">
-            <img :src="item.image || '/assets/placeholder.svg'" class="goods-thumb" alt="" @click="router.push(`/goods/${item.productId}`)" />
+            <img :src="item.image || '/assets/placeholder.svg'" class="goods-thumb" alt="" @click="router.push(`/marketing/seckill/${item.id}`)" />
             <div class="goods-body">
-              <div class="goods-title line-2" @click="router.push(`/goods/${item.productId}`)">{{ item.title }}</div>
+              <div class="goods-title line-2" @click="router.push(`/marketing/seckill/${item.id}`)">{{ item.title }}</div>
               <div class="goods-meta">
                 <span class="price-text">最低 ¥{{ Number(item.minPrice || 0).toFixed(2) }}</span>
                 <a-button type="primary" danger size="small" @click="openBargainModal(item)">砍价购买</a-button>

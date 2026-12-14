@@ -33,6 +33,10 @@ const routes = [
       { path: 'news', component: () => import('@/views/news/index.vue'), meta: { title: '商城资讯' } },
       { path: 'stores', component: () => import('@/views/stores/index.vue'), meta: { title: '自提门店' } },
       { path: 'service', component: () => import('@/views/service/index.vue'), meta: { title: '在线客服', auth: true } },
+      { path: 'marketing/seckill/:id', component: () => import('@/views/marketing/seckill-detail.vue'), meta: { title: '秒杀详情' } },
+      { path: 'marketing/group/:id', component: () => import('@/views/marketing/combination-detail.vue'), meta: { title: '拼团详情' } },
+      { path: 'marketing/pink/:id', component: () => import('@/views/marketing/pink.vue'), meta: { title: '拼团进度' } },
+      { path: 'marketing/bargain/record', component: () => import('@/views/marketing/bargain-record.vue'), meta: { title: '我的砍价记录', auth: true } },
       { path: 'marketing/:type?', component: () => import('@/views/marketing/activity.vue'), meta: { title: '活动专区' } }
     ]
   }
