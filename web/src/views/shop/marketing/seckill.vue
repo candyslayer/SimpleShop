@@ -74,9 +74,12 @@
           <a-select v-model:value="goodsForm.productId" show-search option-filter-prop="label" placeholder="选择商城商品" :options="productOptions" @change="onPickProduct" />
         </a-form-item>
         <a-form-item label="秒杀时段" required>
-          <a-select v-model:value="goodsForm.timeId" placeholder="请选择时段">
-            <a-select-option v-for="s in slots" :key="s.id" :value="s.id">{{ s.name }} ({{ s.timeText }})</a-select-option>
-          </a-select>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <a-select v-model:value="goodsForm.timeId" placeholder="请选择时段" style="flex: 1">
+              <a-select-option v-for="s in slots" :key="s.id" :value="s.id">{{ s.name }} ({{ s.timeText }})</a-select-option>
+            </a-select>
+            <a-button @click="openSlotModal(null)">+ 新建时段</a-button>
+          </div>
         </a-form-item>
         <a-form-item label="活动标题" required><a-input v-model:value="goodsForm.title" /></a-form-item>
         <a-form-item label="秒杀价" required><a-input-number v-model:value="goodsForm.price" :min="0.01" :precision="2" style="width: 100%" /></a-form-item>
@@ -93,9 +96,10 @@
     <!-- 秒杀时段弹窗 -->
     <a-modal v-model:open="slotOpen" :title="slotForm.id ? '编辑秒杀时段' : '添加秒杀时段'" @ok="submitSlot">
       <a-form :model="slotForm" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-        <a-form-item label="时段名称" required><a-input v-model:value="slotForm.name" placeholder="如：上午场" /></a-form-item>
-        <a-form-item label="开始小时 (0-23)" required><a-input-number v-model:value="slotForm.startTime" :min="0" :max="23" style="width: 100%" /></a-form-item>
-        <a-form-item label="结束小时 (1-24)" required><a-input-number v-model:value="slotForm.endTime" :min="1" :max="24" style="width: 100%" /></a-form-item>
+        <a-form-item label="时段名称"><a-input v-model:value="slotForm.name" placeholder="如：上午场（留空则自动按时间命名）" /></a-form-item>
+        <a-form-item label="时段范围" required extra="整点时段，结束时间选 00:00 表示 24:00">
+          <a-time-range-picker v-model:value="slotTimeRange" format="HH:00" :order="false" :placeholder="['开始时间', '结束时间']" style="width: 100%" />
+        </a-form-item>
         <a-form-item label="排序"><a-input-number v-model:value="slotForm.sort" :min="0" style="width: 100%" /></a-form-item>
         <a-form-item label="状态"><a-switch v-model:checked="slotForm.status" /></a-form-item>
       </a-form>
@@ -129,6 +133,7 @@ const goodsForm = reactive({
 })
 
 const slotOpen = ref(false)
+const slotTimeRange = ref([dayjs().hour(8).minute(0).second(0), dayjs().hour(12).minute(0).second(0)])
 const slotForm = reactive({ id: null, name: '', startTime: 8, endTime: 12, img: '', silderImgs: '', sort: 0, status: true })
 
 const goodsCols = [
@@ -224,15 +229,33 @@ async function removeGoods(id) {
 
 function openSlotModal(r) {
   Object.assign(slotForm, r ? { ...r, status: Boolean(r.status) } : { id: null, name: '', startTime: 8, endTime: 12, img: '', silderImgs: '', sort: 0, status: true })
+  slotTimeRange.value = [
+    dayjs().hour(slotForm.startTime ?? 8).minute(0).second(0),
+    dayjs().hour((slotForm.endTime ?? 12) === 24 ? 0 : (slotForm.endTime ?? 12)).minute(0).second(0)
+  ]
   slotOpen.value = true
 }
 
 async function submitSlot() {
-  if (!slotForm.name) return message.warning('请输入时段名称')
-  await saveSeckillSlot(slotForm)
+  if (!slotTimeRange.value || slotTimeRange.value.length !== 2 || !slotTimeRange.value[0] || !slotTimeRange.value[1]) {
+    return message.warning('请选择开始和结束时间')
+  }
+  const startHour = slotTimeRange.value[0].hour()
+  const rawEndHour = slotTimeRange.value[1].hour()
+  const endHour = rawEndHour === 0 ? 24 : rawEndHour
+  if (endHour <= startHour) return message.warning('结束时间必须晚于开始时间')
+  slotForm.startTime = startHour
+  slotForm.endTime = endHour
+  if (!slotForm.name?.trim()) {
+    slotForm.name = `${String(startHour).padStart(2, '0')}:00-${String(endHour).padStart(2, '0')}:00`
+  }
+  const savedId = await saveSeckillSlot(slotForm)
   message.success('保存成功')
   slotOpen.value = false
-  loadSlots()
+  await loadSlots()
+  if (goodsOpen.value && savedId) {
+    goodsForm.timeId = savedId
+  }
 }
 
 async function removeSlot(id) {
